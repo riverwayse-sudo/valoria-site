@@ -109,6 +109,19 @@ function AuthCallbackFlow() {
           return
         }
 
+        const requestedReturnTo = params.get('returnTo')
+        if (requestedReturnTo) {
+          try {
+            const target = new URL(requestedReturnTo, window.location.origin)
+            if (target.origin === window.location.origin && target.pathname !== '/auth/callback') {
+              if (!cancelled) router.replace(`${target.pathname}${target.search}${target.hash}`)
+              return
+            }
+          } catch {
+            // Ignore malformed or external return destinations.
+          }
+        }
+
         const { data: buyerProfile } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle()
         if (cancelled) return
         setMessage(buyerProfile ? 'Email confirmed. You’re signed in. Taking you to your dashboard…' : 'Email confirmed. You’re signed in. Taking you to your dashboard…')
