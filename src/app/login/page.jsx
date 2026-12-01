@@ -26,6 +26,8 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     const identityHash = params.get('identity_hash')
     const requestedReturnTo = params.get('returnTo') || ''
+    const suppliedEmail = params.get('email') || ''
+    if (suppliedEmail) setForm(current => ({ ...current, email: suppliedEmail.trim().toLowerCase() }))
     try {
       const requestedTarget = new URL(requestedReturnTo, window.location.origin)
       if (requestedTarget.origin === window.location.origin) {
@@ -216,7 +218,7 @@ export default function LoginPage() {
         redirectAfterLogin('/dashboard')
       }
     } catch (err) {
-      if (/email not confirmed|confirm your email/i.test(err?.message || '')) {
+      if (err?.code === 'email_not_confirmed' || err?.code === 'signup_disabled' && /email/i.test(err?.message || '') || /email not confirmed|email_not_confirmed|confirm your email/i.test(err?.message || '')) {
         setConfirmationRequired(true)
         setError('Your account exists, but its email address has not yet been confirmed. Send a secure confirmation link to continue.')
       } else {
