@@ -85,6 +85,47 @@ export default function LoginPage() {
 
       // Complete a professional VALU Index Taster handoff that was paused for email confirmation.
       const pendingTasterId = localStorage.getItem('pending_taster_id')
+      const accountMetadata = user?.user_metadata || {}
+
+      // Existing professional accounts enter the same Taster-first journey.
+      // Only an explicitly saved Taster ID may use the legacy snapshot-link path.
+      if (!pendingTasterId && (
+        accountMetadata.user_type === 'professional' ||
+        accountMetadata.valu_taster_signup === true ||
+        Boolean(accountMetadata.role)
+      )) {
+        const hasTasterDetails = Boolean(
+          accountMetadata.valu_taster_signup === true &&
+          accountMetadata.privacy_acknowledged === true &&
+          (accountMetadata.full_name || accountMetadata.display_name) &&
+          accountMetadata.role &&
+          accountMetadata.experience
+        )
+        if (hasTasterDetails && session?.access_token) {
+          const startRes = await fetch('/api/valu-taster/start', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            cache: 'no-store',
+          })
+          const startData = await startRes.json().catch(() => ({}))
+          if (!startRes.ok || !startData.url) {
+            setError(startData.error || 'We could not securely continue your VALU Taster. Please try again.')
+            setLoading(false)
+            return
+          }
+          const destination = new URL(startData.url, window.location.origin)
+          if (destination.origin !== window.location.origin) {
+            setError('The Valoria continuation destination could not be verified.')
+            setLoading(false)
+            return
+          }
+          redirectAfterLogin(`${destination.pathname}${destination.search}${destination.hash}`)
+          return
+        }
+        redirectAfterLogin('/valu/register/?journey=valu_taster')
+        return
+      }
+
       if (pendingTasterId && session?.access_token) {
         const linkRes = await fetch('/api/link-taster', {
           method: 'POST',
