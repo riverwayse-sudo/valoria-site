@@ -20,10 +20,91 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      - name: Detect shared governance-document changes
+        id: shared-governance
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "${GITHUB_BASE_REF}" --depth=1
+          if git diff --name-only FETCH_HEAD HEAD | grep -Eq '^docs/engineering/(VALORIA_UNIFIED_GOVERNANCE|VALORIA_REQUIREMENTS_REGISTER|PLATFORM_INVARIANTS|PRODUCTION_RELEASE_POLICY)\\.md      - name: Run excellence and profile regression guards
+        run: npm run excellence:check
+      - name: Lint critical user journeys for undefined identifiers
+        run: npm run lint:critical
+      - name: Verify shared dropdown design system
+        run: npm run dropdown:check
+      - name: Run unit tests
+        run: npm test -- --runInBand
+        env:
+          CI: true
+
+  build-check:
+    name: Production Build Check
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Run production build
+        run: npm run build
+        env:
+          CI: true
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder_key
+
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  env-parity:
+    name: Env Var Parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check .env.example exists
+        run: |
+          test -f .env.example
+          echo ".env.example found ✓"
+      - name: Verify no .env file committed
+        run: |
+          if [ -f .env ]; then
+            echo "ERROR: .env file is committed to the repo. Remove it immediately."
+            exit 1
+          fi
+          echo "No .env committed ✓"
+      - name: Check required env keys present in .env.example
+        run: |
+          REQUIRED="NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY ANTHROPIC_API_KEY"
+          for KEY in $REQUIRED; do
+            grep -q "^$KEY=" .env.example || { echo "ERROR: $KEY missing"; exit 1; }
+            echo "$KEY found ✓"
+          done
+; then
+            echo "peer_ref=${GITHUB_HEAD_REF}" >> "$GITHUB_OUTPUT"
+            echo "Shared governance changed; cross-repository parity will be enforced."
+          else
+            echo "peer_ref=" >> "$GITHUB_OUTPUT"
+            echo "No shared governance files changed; local integrity checks still run, peer parity is not applicable."
+          fi
       - name: Verify protected Valoria governance contract
         run: npm run governance:check
         env:
-          VALORIA_GOVERNANCE_PEER_REF: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'governance/') && github.head_ref || '' }}
+          VALORIA_GOVERNANCE_PEER_REF: ${{ steps.shared-governance.outputs.peer_ref || '' }}
       - name: Run excellence and profile regression guards
         run: npm run excellence:check
       - name: Lint critical user journeys for undefined identifiers
