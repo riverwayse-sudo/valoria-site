@@ -573,3 +573,33 @@ html body a[class*="cta"],
 html body a[role="button"] {
   text-align: center !important;
 }
+
+/* RESPONSIVE ACTION-CONTROL SIZE CONTRACT
+   Preserve distinct button variants while keeping every action usable by touch,
+   pointer and keyboard. Answer choices are excluded and retain their own layout. */
+html body button:not(.valu-option),
+html body [role="button"]:not(.valu-option),
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body a[class*="btn-"],
+html body a[class*="cta"],
+html body a[role="button"] {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  max-inline-size: 100%;
+  padding-block: 10px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .page-hero-actions > :is(a, button),
+  .valu-actions > :is(a, button),
+  .vs-actions > :is(a, button) {
+    flex: 1 1 100%;
+    inline-size: 100%;
+  }
+}
