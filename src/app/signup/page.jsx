@@ -43,10 +43,7 @@ export default function SignupPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [returnTo, setReturnTo] = useState('')
-  const [otpCode, setOtpCode] = useState('')
-  const [verifyingOtp, setVerifyingOtp] = useState(false)
-  const [resendingOtp, setResendingOtp] = useState(false)
-  const [resendMessage, setResendMessage] = useState('')
+
 
   async function handleSignup(e) {
     e.preventDefault()
@@ -67,6 +64,7 @@ export default function SignupPage() {
         password: form.password,
         options: {
           data: { display_name: form.name, user_type: userType },
+          emailRedirectTo: `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(returnTo || '/dashboard?welcome=profile')}`,
         },
       })
       if (signupError) throw signupError
@@ -94,43 +92,26 @@ export default function SignupPage() {
     }
   }
 
-  async function resendEmailOtp() {
+  async function resendConfirmationLink() {
     const email = form.email.trim().toLowerCase()
-    if (!email || resendingOtp) return
-    setResendingOtp(true)
-    setResendMessage('')
+    if (!email || loading) return
+    setLoading(true)
     setError('')
     try {
-      const { error: resendError } = await supabase.auth.resend({ type: 'signup', email })
-      if (resendError) throw resendError
-      setResendMessage('A fresh confirmation code has been requested. Check your inbox and spam folder.')
-    } catch (err) {
-      setError(err?.message || 'We could not send a new confirmation code. Please try again shortly.')
-    } finally {
-      setResendingOtp(false)
-    }
-  }
-
-  async function verifyEmailOtp(e) {
-    e.preventDefault()
-    if (verifyingOtp || otpCode.length !== 6) return
-    setVerifyingOtp(true)
-    setError('')
-    try {
-      const { data, error: verifyError } = await supabase.auth.verifyOtp({
-        email: form.email.trim().toLowerCase(),
-        token: otpCode,
-        type: 'email',
+      const redirect = new URL('/auth/callback', window.location.origin)
+      redirect.searchParams.set('returnTo', returnTo || '/dashboard?welcome=profile')
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: redirect.toString() },
       })
-      if (verifyError) throw verifyError
-      if (!data?.session?.access_token || !data?.user?.email_confirmed_at) {
-        throw new Error('Your email code was accepted, but Valoria could not establish a confirmed account session. Please request a new code.')
-      }
-      window.location.replace(returnTo || '/dashboard?welcome=profile')
+      if (resendError) throw resendError
+      setError('')
+      setSuccess(true)
     } catch (err) {
-      setError(err?.message || 'That code could not be verified. Check it and try again, or request a new code.')
+      setError(err?.message || 'We could not resend the confirmation link. Please try again shortly.')
     } finally {
-      setVerifyingOtp(false)
+      setLoading(false)
     }
   }
 
@@ -139,44 +120,20 @@ export default function SignupPage() {
       <div style={S.page}>
         <div style={S.card}>
           <div style={{ fontSize: '28px', color: GOLD, textAlign: 'center', marginBottom: '16px' }}>✦</div>
-          <h2 style={S.title}>Account created.</h2>
+          <h2 style={S.title}>One confirmation. <em style={{ color: GOLD }}>Then you’re in.</em></h2>
           <p style={S.sub}>
-            We sent a six-digit confirmation code to <strong>{form.email.trim().toLowerCase()}</strong>. Enter it below to activate your account and continue.
+            We sent a secure confirmation link to <strong>{form.email.trim().toLowerCase()}</strong>.
+            Open it on this device to activate your Valoria account and continue.
           </p>
-          <form onSubmit={verifyEmailOtp} style={{ ...S.form, marginTop: '18px' }}>
-            <div style={S.field}>
-              <label style={S.label}>SIX-DIGIT EMAIL CODE</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={otpCode}
-                onChange={e => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                required
-                style={S.input}
-                aria-label="Six-digit email confirmation code"
-              />
-            </div>
-            {error && <div style={S.errorBox}>{error}</div>}
-            <button type="submit" disabled={verifyingOtp || otpCode.length !== 6} style={{ ...S.btnGold, opacity: verifyingOtp || otpCode.length !== 6 ? 0.55 : 1 }}>
-              {verifyingOtp ? 'VERIFYING…' : 'VERIFY EMAIL & CONTINUE →'}
-            </button>
-          </form>
-          {resendMessage && <div role="status" style={{ ...S.sub, marginTop: '10px' }}>{resendMessage}</div>}
-          <button type="button" onClick={resendEmailOtp} disabled={resendingOtp} style={{ ...S.btnGold, background: 'transparent', border: '1px solid rgba(201,168,76,.3)', color: GOLD, marginTop: '10px', opacity: resendingOtp ? 0.6 : 1 }}>
-            {resendingOtp ? 'REQUESTING NEW CODE…' : 'RESEND CONFIRMATION CODE'}
+          {error && <div style={S.errorBox}>{error}</div>}
+          <button type="button" onClick={resendConfirmationLink} disabled={loading} style={{ ...S.btnGold, background: 'transparent', border: '1px solid rgba(201,168,76,.3)', color: GOLD, marginTop: '10px', opacity: loading ? 0.6 : 1 }}>
+            {loading ? 'SENDING CONFIRMATION LINK…' : 'RESEND CONFIRMATION LINK'}
           </button>
           {returnTo ? (
             <a href={returnTo} style={S.btnGold}>CONTINUE YOUR VALORIA JOURNEY →</a>
           ) : (
             <MarketplaceCTA style={S.btnGold}>BROWSE THE MARKETPLACE →</MarketplaceCTA>
           )}
-          <a href="/dashboard" style={{ ...S.btnGold, background: 'transparent', border: '1px solid rgba(201,168,76,.3)', color: GOLD, marginTop: '10px', display: 'block', textAlign: 'center' }}>
-            GO TO DASHBOARD
-          </a>
         </div>
       </div>
     )
