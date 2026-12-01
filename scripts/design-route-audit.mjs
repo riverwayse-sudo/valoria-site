@@ -202,8 +202,8 @@ for (const route of routes) {
       metrics = await page.evaluate(() => {
         const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
         const actionButtons = [...document.querySelectorAll(
-          'button:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
-        )].filter(visible).map(element => ({
+          'button:not(.valu-option):not(.nav-trigger),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
+        )].filter(visible).filter(element => !element.closest('nav,[role="navigation"]')).map(element => ({
           label: (element.innerText || element.value || element.getAttribute('aria-label') || '').trim().slice(0, 80),
           tag: element.tagName.toLowerCase(),
           className: typeof element.className === 'string' ? element.className : '',
