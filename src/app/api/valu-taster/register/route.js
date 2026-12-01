@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { randomBytes, createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { validatePassword } from '@/lib/password-policy'
+import { getValuSiteOrigin } from '@/lib/valu-site-origin.cjs'
 
 const EXPERIENCE = new Set(['0-3', '4-8', '9-15', '16+'])
 
@@ -17,6 +18,8 @@ export async function POST(request) {
   if (!origin || origin !== new URL(request.url).origin) {
     return fail('Registration requests must come from the Valoria site.', 403)
   }
+  const siteOrigin = getValuSiteOrigin(request.url)
+  if (!siteOrigin) return fail('Use the official Valoria website to begin your Taster.', 400)
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !serviceKey) return fail('The secure registration service is not configured.', 503)
@@ -134,7 +137,7 @@ export async function POST(request) {
     return fail('Your account could not be securely prepared. Please try again.', 503)
   }
 
-  const destination = new URL('/valu/assessment/?journey=account-first', request.url)
+  const destination = new URL('/valu/assessment/?journey=account-first', siteOrigin)
   destination.hash = new URLSearchParams({ taster_start_code: handoffCode }).toString()
   return NextResponse.json({ url: destination.toString(), expires_in: 60 }, {
     headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
