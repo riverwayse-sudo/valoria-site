@@ -9,6 +9,8 @@ const POST_TASTER_ID = '66666666-6666-4666-8666-666666666666'
 const OUT = path.resolve('artifacts/staging-browser-audit')
 const viewports = [
   { name: 'desktop', width: 1440, height: 960, isMobile: false },
+  { name: 'laptop-1366', width: 1366, height: 768, isMobile: false },
+  { name: 'laptop-1280', width: 1280, height: 800, isMobile: false },
   { name: 'tablet', width: 768, height: 1024, isMobile: true },
   { name: 'mobile', width: 390, height: 844, isMobile: true },
 ]
@@ -169,11 +171,18 @@ try {
             try { return new URL(href, window.location.href).pathname } catch { return href }
           })
         const actionButtonAlignment = [...document.querySelectorAll(
-          '.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
-        )].filter(element => element.getClientRects().length > 0).map(element => ({
-          label: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 80),
-          textAlign: getComputedStyle(element).textAlign,
-        }))
+          'button:not(.valu-option),[role="button"]:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a[class*="btn-"],a[class*="cta"],a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
+        )].filter(element => element.getClientRects().length > 0).map(element => {
+          const rect = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            label: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+            textAlign: style.textAlign,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            labelOverflow: element.scrollWidth > element.clientWidth + 2 || element.scrollHeight > element.clientHeight + 2,
+          }
+        })
         const answerOptionAlignment = [...document.querySelectorAll('.valu-assessment-page .valu-option')]
           .filter(element => element.getClientRects().length > 0)
           .map(element => getComputedStyle(element).textAlign)
@@ -273,6 +282,12 @@ try {
       if (state.horizontalOverflow) report.failures.push(`${route.name}/${viewport.name}: horizontal overflow`)
       if (state.actionButtonAlignment?.some(control => control.textAlign !== 'center')) {
         report.failures.push(`${route.name}/${viewport.name}: action button labels are not centred: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.textAlign !== 'center'))}`)
+      }
+      if (state.actionButtonAlignment?.some(control => control.height < 48 || control.width < 44)) {
+        report.failures.push(`${route.name}/${viewport.name}: action control is below the responsive 48px height / 44px width target: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.height < 48 || control.width < 44))}`)
+      }
+      if (state.actionButtonAlignment?.some(control => control.labelOverflow)) {
+        report.failures.push(`${route.name}/${viewport.name}: action control label overflows its target: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.labelOverflow))}`)
       }
       if (state.answerOptionAlignment?.some(alignment => alignment !== 'left')) {
         report.failures.push(`${route.name}/${viewport.name}: assessment answer options must remain left-aligned for scanning`)
