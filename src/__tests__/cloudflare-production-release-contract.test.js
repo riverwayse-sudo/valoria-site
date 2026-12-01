@@ -18,13 +18,14 @@ describe('Cloudflare production release contract', () => {
     expect(config).toContain('"enabled": false')
   })
 
-  test('the main branch cannot trigger an automatic staging deployment', () => {
+  test('only explicitly named staging PR branches can trigger isolated staging deployment', () => {
     const workflow = read('.github/workflows/cloudflare-current-site-staging.yml')
     expect(workflow).toContain('workflow_dispatch:')
     expect(workflow).toContain('confirm_staging')
     expect(workflow).toContain("github.event.inputs.confirm_staging == 'STAGING'")
+    expect(workflow).toMatch(/^  pull_request:/m)
+    expect(workflow).toContain("startsWith(github.event.pull_request.head.ref, 'deploy/staging-current-site-')")
     expect(workflow).not.toMatch(/^  push:/m)
-    expect(workflow).not.toMatch(/^  pull_request:/m)
   })
 
   test('production release smoke checks keep email confirmation scanner-safe', () => {
