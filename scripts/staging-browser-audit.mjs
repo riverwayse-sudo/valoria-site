@@ -178,6 +178,7 @@ try {
           const style = getComputedStyle(element)
           return {
             label: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+            className: typeof element.className === 'string' ? element.className : element.getAttribute('class') || '',
             textAlign: style.textAlign,
             width: Math.round(rect.width),
             height: Math.round(rect.height),
