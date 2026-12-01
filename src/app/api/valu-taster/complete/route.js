@@ -76,7 +76,7 @@ export async function POST(request) {
   }
   const siteOrigin = getValuSiteOrigin(request.url)
   if (!siteOrigin) return fail('Use the official Valoria website to confirm your account.', 400)
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const url = String(process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\\/+$/, '')
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   const resendApiKey = process.env.RESEND_API_KEY
   if (!url || !serviceKey || !resendApiKey) return fail('The confirmation service is not configured.', 503)
