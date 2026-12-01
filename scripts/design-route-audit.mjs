@@ -202,8 +202,8 @@ for (const route of routes) {
       metrics = await page.evaluate(() => {
         const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
         const actionButtons = [...document.querySelectorAll(
-          'button:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
-        )].filter(visible).map(element => ({
+          'button:not(.valu-option):not(.nav-trigger),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
+        )].filter(visible).filter(element => !element.closest('nav,[role="navigation"]')).map(element => ({
           label: (element.innerText || element.value || element.getAttribute('aria-label') || '').trim().slice(0, 80),
           textAlign: getComputedStyle(element).textAlign,
         }))
@@ -235,7 +235,7 @@ for (const route of routes) {
 
       if (viewport.name === 'desktop' && response && response.status() < 400) {
         const axe = await new AxeBuilder({ page }).analyze()
-        violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.length }))
+        violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.length, targets: item.nodes.slice(0, 12).map(node => ({ target: node.target, summary: node.failureSummary })) }))
         if (violations.length) errors.push('axe accessibility violations: ' + JSON.stringify(violations))
       }
     } catch (error) {
