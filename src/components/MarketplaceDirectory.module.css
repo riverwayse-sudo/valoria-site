@@ -1066,3 +1066,34 @@
 
 .controls select { color-scheme: light; }
 .controls select option { background: #FAFAF7; color: #1A1A2E; }
+
+
+/* Directory feature controls share the 48px touch-target contract. */
+.tabs a {
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 48px;
+  justify-content: center;
+  text-align: center;
+  padding-block: 0;
+}
+.controls input,
+.controls select,
+.controls button {
+  box-sizing: border-box;
+  min-height: 48px;
+  height: 48px;
+}
+.filterHelp > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .tabs a {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+}
