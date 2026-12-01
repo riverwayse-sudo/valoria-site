@@ -102,29 +102,30 @@ function FeedbackForm() {
           </p>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div>
-              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={labelStyle}>Did you attend?</legend>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+              <legend style={labelStyle}>Did you attend?</legend>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {[['live', 'Yes, live'], ['replay', 'Watched the replay'], ['no', "Couldn't make it"]].map(([val, lbl]) => (
-                  <button key={val} type="button" onClick={() => setAttended(val)}
+                  <button key={val} type="button" onClick={() => setAttended(val)} aria-pressed={attended === val}
                     style={{ padding: '10px 16px', borderRadius: 999, border: `1px solid ${attended === val ? GOLD : GLINE2}`, background: attended === val ? 'rgba(201,168,76,.1)' : 'transparent', color: attended === val ? GOLD : DIM, fontSize: 13, cursor: 'pointer' }}>
                     {lbl}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div>
-              <label style={labelStyle}>Overall rating</label>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+              <legend style={labelStyle}>Overall rating</legend>
               <div style={{ display: 'flex', gap: 8 }}>
                 {[1, 2, 3, 4, 5].map(n => (
                   <button key={n} type="button" onClick={() => setRating(n)}
-                    aria-label={`Rate ${n} out of 5`} aria-pressed={rating === n}\n                    style={{ width: 44, height: 44, borderRadius: 8, border: `1px solid ${n <= rating ? GOLD : GLINE2}`, background: n <= rating ? 'rgba(201,168,76,.14)' : 'transparent', color: n <= rating ? GOLD : DIM, fontSize: 18, cursor: 'pointer' }}>
+                    aria-label={`Rate ${n} out of 5`} aria-pressed={rating === n}
+                    style={{ width: 44, height: 44, borderRadius: 8, border: `1px solid ${n <= rating ? GOLD : GLINE2}`, background: n <= rating ? 'rgba(201,168,76,.14)' : 'transparent', color: n <= rating ? GOLD : DIM, fontSize: 18, cursor: 'pointer' }}>
                     ★
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             <div>
               <label htmlFor="feedback-most-valuable" style={labelStyle}>What was most valuable?</label>
@@ -136,17 +137,18 @@ function FeedbackForm() {
               <textarea id="feedback-improvements" value={improvements} onChange={e => setImprovements(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
             </div>
 
-            <div>
-              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={labelStyle}>Would you recommend Valoria Institute to a colleague?</legend>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+              <legend style={labelStyle}>Would you recommend Valoria Institute to a colleague?</legend>
               <div style={{ display: 'flex', gap: 10 }}>
                 {[[true, 'Yes'], [false, 'No']].map(([val, lbl]) => (
                   <button key={lbl} type="button" onClick={() => setRecommend(val)}
-                    aria-pressed={recommend === val}\n                    style={{ padding: '10px 20px', borderRadius: 6, border: `1px solid ${recommend === val ? GOLD : GLINE2}`, background: recommend === val ? 'rgba(201,168,76,.1)' : 'transparent', color: recommend === val ? GOLD : DIM, fontSize: 13, cursor: 'pointer' }}>
+                    aria-pressed={recommend === val}
+                    style={{ padding: '10px 20px', borderRadius: 6, border: `1px solid ${recommend === val ? GOLD : GLINE2}`, background: recommend === val ? 'rgba(201,168,76,.1)' : 'transparent', color: recommend === val ? GOLD : DIM, fontSize: 13, cursor: 'pointer' }}>
                     {lbl}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div>
