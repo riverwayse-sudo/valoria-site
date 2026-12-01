@@ -205,6 +205,8 @@ for (const route of routes) {
           'button:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
         )].filter(visible).map(element => ({
           label: (element.innerText || element.value || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === 'string' ? element.className : '',
           textAlign: getComputedStyle(element).textAlign,
         }))
         const answerOptions = [...document.querySelectorAll('.valu-assessment-page .valu-option')]
@@ -235,7 +237,7 @@ for (const route of routes) {
 
       if (viewport.name === 'desktop' && response && response.status() < 400) {
         const axe = await new AxeBuilder({ page }).analyze()
-        violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.length }))
+        violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })) }))
         if (violations.length) errors.push('axe accessibility violations: ' + JSON.stringify(violations))
       }
     } catch (error) {
