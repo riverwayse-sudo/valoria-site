@@ -43,4 +43,18 @@ describe('three-lane capability display contract', () => {
     expect(styles).toContain('grid-template-columns: 36px minmax(0, 1fr) 40px')
     expect(styles).toContain('font-size: 6.5px')
   })
+  test('marketplace filter and role tabs use accessible 48px controls', () => {
+    const styles = read('src/components/MarketplaceDirectory.module.css')
+    expect(styles).toMatch(/\.tabs a\s*\{[^}]*min-height:\s*48px/s)
+    expect(styles).toMatch(/\.controls input,[\s\S]*?min-height:\s*48px/)
+    expect(styles).toMatch(/\.filterHelp > summary\s*\{[^}]*min-height:\s*48px/s)
+  })
+
+  test('public form fields and marketplace filters retain a 48px interaction target', () => {
+    const styles = read('src/app/pages.css')
+    expect(styles).toContain('html body input:not([type="checkbox"])')
+    expect(styles).toContain('html body select')
+    expect(styles).toContain('min-block-size: 48px')
+  })
+
 })
