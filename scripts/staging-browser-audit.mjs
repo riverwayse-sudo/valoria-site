@@ -1,3 +1,4 @@
+// Responsive control audit: five viewport classes across the public and account route matrix.
 // CI uses the Playwright headless shell and the runner's preinstalled browser libraries.
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -9,6 +10,9 @@ const POST_TASTER_ID = '66666666-6666-4666-8666-666666666666'
 const OUT = path.resolve('artifacts/staging-browser-audit')
 const viewports = [
   { name: 'desktop', width: 1440, height: 960, isMobile: false },
+  { name: 'laptop-1366', width: 1366, height: 768, isMobile: false },
+  { name: 'laptop-1280', width: 1280, height: 800, isMobile: false },
+  { name: 'tablet', width: 768, height: 1024, isMobile: true },
   { name: 'mobile', width: 390, height: 844, isMobile: true },
 ]
 const routes = [
@@ -167,6 +171,25 @@ try {
             const href = a.getAttribute('href') || ''
             try { return new URL(href, window.location.href).pathname } catch { return href }
           })
+        const actionButtonAlignment = [...document.querySelectorAll(
+          'button:not(.valu-option),[role="button"]:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a[class*="btn-"],a[class*="cta"],a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,[class*="shortlistCta"],.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
+        )].filter(element => element.getClientRects().length > 0).map(element => {
+          const rect = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            label: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+            textAlign: style.textAlign,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            labelOverflow: element.scrollWidth > element.clientWidth + 2 || element.scrollHeight > element.clientHeight + 2,
+          }
+        })
+        const featureControls = [...document.querySelectorAll(
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),select,textarea,[class*="tabs"] a,[class*="controls"] button,[class*="filterHelp"] > summary,.nav-link,.nav-trigger,.nav-cta,[class*="shortlistCta"]'
+        )].filter(element => element.getClientRects().length > 0).map(element => ({
+          label: (element.innerText || element.getAttribute('aria-label') || element.getAttribute('placeholder') || '').trim().slice(0, 80),
+          height: Math.round(element.getBoundingClientRect().height),
+        }))
         const registrationForm = {
           email: Boolean(document.querySelector('input[type="email"]')),
           emailReadOnly: Boolean(document.querySelector('input[type="email"]')?.readOnly),
@@ -224,6 +247,8 @@ try {
           visibleInternalTerms,
           assessmentSiteLinks: [navBrand, navDashboard].filter(Boolean),
           tasterEntryLinks,
+          actionButtonAlignment,
+          featureControls,
           registrationForm,
           urlTasterId,
           currentPath,
@@ -259,6 +284,18 @@ try {
       if (navigationError) report.failures.push(`${route.name}/${viewport.name}: navigation failed: ${navigationError}`)
       if (status === null || status >= 400) report.failures.push(`${route.name}/${viewport.name}: HTTP ${status}`)
       if (state.horizontalOverflow) report.failures.push(`${route.name}/${viewport.name}: horizontal overflow`)
+      if (state.actionButtonAlignment?.some(control => control.textAlign !== 'center')) {
+        report.failures.push(`${route.name}/${viewport.name}: action labels are not centred: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.textAlign !== 'center'))}`)
+      }
+      if (state.actionButtonAlignment?.some(control => control.height < 48 || control.width < 44)) {
+        report.failures.push(`${route.name}/${viewport.name}: action target below 48px height / 44px width: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.height < 48 || control.width < 44))}`)
+      }
+      if (state.actionButtonAlignment?.some(control => control.labelOverflow)) {
+        report.failures.push(`${route.name}/${viewport.name}: action label overflows its control: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.labelOverflow))}`)
+      }
+      if (state.featureControls?.some(control => control.height < 48)) {
+        report.failures.push(`${route.name}/${viewport.name}: marketplace tab or filter control is below 48px: ${JSON.stringify(state.featureControls.filter(control => control.height < 48))}`)
+      }
       if (state.revealState?.total !== state.revealState?.visible) report.failures.push(`${route.name}/${viewport.name}: scroll-reveal content remained hidden (${state.revealState?.visible}/${state.revealState?.total})`)
       if (!state.robots.toLowerCase().includes('noindex')) report.failures.push(`${route.name}/${viewport.name}: staging page is missing noindex robots metadata`)
       if (!route.name.startsWith('auth-confirm') && !state.banner.includes('STAGING PREVIEW')) report.failures.push(`${route.name}/${viewport.name}: staging banner is missing`)
