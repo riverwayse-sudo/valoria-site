@@ -8,8 +8,11 @@ const expectedHost = new URL(base).hostname
 
 const viewports = [
   { name: 'desktop', width: 1440, height: 960 },
+  { name: 'laptop', width: 1366, height: 900 },
+  { name: 'compact-laptop', width: 1280, height: 800 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'mobile', width: 390, height: 844 },
+  { name: 'small-mobile', width: 360, height: 800 },
 ]
 
 const routes = [
@@ -191,6 +194,7 @@ for (const route of routes) {
     let finalUrl = ''
     let metrics = null
     let violations = []
+    let excludedThirdPartyFrames = 0
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
 
@@ -211,6 +215,34 @@ for (const route of routes) {
         }))
         const answerOptions = [...document.querySelectorAll('.valu-assessment-page .valu-option')]
           .filter(visible).map(element => getComputedStyle(element).textAlign)
+        const interactiveControls = [...document.querySelectorAll([
+          'button:not(.valu-option):not([type="checkbox"]):not([type="radio"])',
+          'a[role="button"]', 'a.btn', 'a.btn-gold', 'a.btn-primary', 'a.btn-secondary',
+          'a.btn-outline', 'a.btn-ghost', 'a[class*="cta"]',
+          '.nav-link', '.nav-trigger', '.nav-cta', '.tabs a', '.filterHelp > summary',
+          '.shortlistCta', '.view.viewButton', '.controls button',
+          'input[type="button"]', 'input[type="submit"]', 'input[type="reset"]',
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"])',
+          'select', 'textarea'
+        ].join(','))].filter(visible).map(element => {
+          const rect = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            label: (element.innerText || element.value || element.getAttribute('aria-label') || element.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 80),
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            width: Math.round(rect.width * 10) / 10,
+            height: Math.round(rect.height * 10) / 10,
+            minHeight: style.minHeight,
+            textAlign: style.textAlign,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+          }
+        })
+        const externalFrameCount = [...document.querySelectorAll('iframe')].filter(frame => {
+          try { return new URL(frame.getAttribute('src') || '', location.href).origin !== location.origin }
+          catch { return true }
+        }).length
         return {
           viewportWidth: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth,
@@ -220,6 +252,8 @@ for (const route of routes) {
           h1Count: document.querySelectorAll('h1').length,
           assessmentRoot: Boolean(document.querySelector('.valu-assessment-page')),
           actionButtons,
+          interactiveControls,
+          externalFrameCount,
           answerOptions,
         }
       })
@@ -228,6 +262,10 @@ for (const route of routes) {
       else if (response.status() >= 400) errors.push('HTTP ' + response.status())
       if (new URL(finalUrl).hostname !== expectedHost) errors.push('redirect escaped canonical production origin: ' + finalUrl)
       if (metrics.documentWidth > metrics.viewportWidth + 1) errors.push('horizontal overflow: ' + metrics.documentWidth + 'px > ' + metrics.viewportWidth + 'px')
+      const undersizedControls = metrics.interactiveControls.filter(control => control.height < 47.5)
+      if (undersizedControls.length) errors.push('interactive controls below 48px minimum height: ' + JSON.stringify(undersizedControls))
+      const clippedControls = metrics.interactiveControls.filter(control => control.scrollWidth > control.clientWidth + 1)
+      if (clippedControls.length) errors.push('interactive control content is clipped: ' + JSON.stringify(clippedControls))
       if (!/Raleway/i.test(metrics.fontFamily)) errors.push('unexpected typeface: ' + metrics.fontFamily)
       if (metrics.mainLandmarks !== 1) errors.push('expected one main landmark; found ' + metrics.mainLandmarks)
       if (metrics.h1Count !== 1) errors.push('expected one H1; found ' + metrics.h1Count)
@@ -236,6 +274,23 @@ for (const route of routes) {
       if (metrics.answerOptions.some(alignment => alignment !== 'left')) errors.push('assessment answer options must remain left-aligned')
 
       if (viewport.name === 'desktop' && response && response.status() < 400) {
+        // Third-party embeds (for example YouTube) own their internal DOM and ARIA.
+        // Remove cross-origin frames from this isolated audit page before scanning Valoria's DOM.
+        excludedThirdPartyFrames = await page.evaluate(() => {
+          let removed = 0
+          for (const frame of document.querySelectorAll('iframe')) {
+            try {
+              if (new URL(frame.getAttribute('src') || '', location.href).origin !== location.origin) {
+                frame.remove()
+                removed += 1
+              }
+            } catch {
+              frame.remove()
+              removed += 1
+            }
+          }
+          return removed
+        })
         const axe = await new AxeBuilder({ page }).exclude('iframe').analyze()
         violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })) }))
         if (violations.length) errors.push('axe accessibility violations: ' + JSON.stringify(violations))
@@ -244,7 +299,7 @@ for (const route of routes) {
       errors.push(error.message)
     }
 
-    const result = { route: route.path, name: route.name, viewport: viewport.name, status: response?.status() ?? null, finalUrl, metrics, violations, errors }
+    const result = { route: route.path, name: route.name, viewport: viewport.name, status: response?.status() ?? null, finalUrl, metrics, excludedThirdPartyFrames, violations, errors }
     results.push(result)
     if (errors.length) failures.push(result)
     await context.close()
