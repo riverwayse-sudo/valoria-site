@@ -582,6 +582,7 @@ html body .btn-outline,
 html body .btn-ghost,
 html body .wl-btn,
 html body .nav-cta,
+html body .shortlistCta,
 html body .m-cta,
 html body .valu-btn-gold,
 html body .valu-btn-ghost,
@@ -606,4 +607,58 @@ html body a[class*="btn-"],
 html body a[class*="cta"],
 html body a[role="button"] {
   text-align: center !important;
+}
+
+
+/* RESPONSIVE ACTION-CONTROL SIZE CONTRACT
+   Keep primary, secondary and feature actions usable across pointer and touch
+   layouts. Preserve each control's existing visual variant and context width. */
+html body button:not(.valu-option),
+html body [role="button"]:not(.valu-option),
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body a[class*="btn-"],
+html body a[class*="cta"],
+html body a[role="button"],
+html body .nav-link,
+html body .nav-trigger,
+html body .nav-cta,
+html body .shortlistCta,
+html body .home-pathway-cta,
+html body .home-events-watch-link,
+html body .vcc-bottom-cta,
+html body .session-series-primary,
+html body .session-series-secondary,
+html body .vi-assessment-btn,
+html body .view.viewButton,
+html body .live-profile-action,
+html body .event-register-button {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  max-inline-size: 100%;
+  padding-block: 10px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .page-hero-actions > :is(a, button),
+  .valu-actions > :is(a, button),
+  .vs-actions > :is(a, button) {
+    flex: 1 1 100%;
+    inline-size: 100%;
+  }
+}
+
+
+/* Public form fields and selectors share the same 48px interaction baseline. */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+html body select,
+html body textarea {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  max-inline-size: 100%;
 }
