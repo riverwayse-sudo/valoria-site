@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { getValuSiteOrigin } from '@/lib/valu-site-origin.cjs'
 
 function fail(message, status) {
   return NextResponse.json({ error: message }, {
@@ -14,6 +15,8 @@ export async function POST(request) {
   if (!origin || origin !== new URL(request.url).origin) {
     return fail('Confirmation requests must come from the Valoria site.', 403)
   }
+  const siteOrigin = getValuSiteOrigin(request.url)
+  if (!siteOrigin) return fail('Use the official Valoria website to confirm your account.', 400)
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -116,7 +119,7 @@ export async function POST(request) {
   }
 
   const publicClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
-  const redirect = new URL('/auth/callback', request.url)
+  const redirect = new URL('/auth/callback', siteOrigin)
   redirect.searchParams.set('pending_taster_id', tasterId)
   const { error: resendError } = await publicClient.auth.resend({
     type: 'signup',

@@ -61,6 +61,9 @@ describe('scanner-safe Supabase email confirmation', () => {
     const route = fs.readFileSync(path.join(__dirname, '../app/auth/confirm/route.js'), 'utf8')
     const getHandler = route.split('export async function POST')[0]
     expect(getHandler).toContain('method="post" action="/auth/confirm"')
+    expect(getHandler).toContain('getValuSiteOrigin(request.url)')
+    expect(getHandler).toContain('canonicalUrl.search = requestUrl.search')
+    expect(getHandler).toContain('status: 307')
     expect(getHandler).not.toContain('verifyOtp')
     expect(route).toContain('supabase.auth.verifyOtp')
     expect(route).toContain("type: 'email'")
