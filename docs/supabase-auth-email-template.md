@@ -2,7 +2,17 @@
 
 This template is for the current account-at-entry Taster journey. The confirmation email is requested **after** the participant completes the Taster. Confirmation must establish the authenticated session and return the participant to the dashboard with the completed Taster linked.
 
-## Staging configuration — apply before any production change
+## Production Auth URL configuration
+
+Apply these settings to the production Supabase project for Valoria Institute:
+
+1. Open **Authentication → URL Configuration**.
+2. Set the **Site URL** to `https://valoriainstitute.com`.
+3. Add `https://valoriainstitute.com/auth/callback` to the allowed redirect URLs. If other same-origin auth callbacks are required, keep them on `https://valoriainstitute.com` only.
+4. Remove the legacy `https://valoria-final.vercel.app` and Vercel preview redirects from the production allowlist. Do not add the staging hostname to the production project.
+5. Open **Authentication → Email Templates → Confirm signup** and use the HTML and plain-text template below.
+
+The template intentionally uses `{{ .SiteURL }}` for the scanner-safe confirmation form and `{{ .RedirectTo }}` for the application callback. The application supplies the callback as `https://valoriainstitute.com/auth/callback?pending_taster_id=<completed-Taster-UUID>`. The confirmation handler verifies the token only after the user presses the button, then sets the authenticated session and returns to that callback.
 
 1. Open the **staging** Supabase project.
 2. Go to **Authentication → URL Configuration**.
@@ -92,18 +102,17 @@ If you did not create this Valoria account, ignore this email.
 
 ## Release verification
 
-Use a synthetic staging account and a controlled mailbox:
+Before the Cloudflare production deployment, use an owner-controlled QA account and a controlled mailbox:
 
-1. Register at `https://staging.valoriainstitute.com/valu/register`.
-2. Complete the Taster.
-3. Confirm that the email is sent only after Taster completion.
-4. Inspect the link without exposing or sharing its token. Its confirmation endpoint and callback must remain on `staging.valoriainstitute.com`; the callback must preserve the exact `pending_taster_id`.
-5. Open the link. The GET must render the scanner-safe confirmation form without consuming the token.
-6. Press **CONFIRM EMAIL & OPEN DASHBOARD**.
-7. Verify a confirmed Supabase session, exact Taster ownership/linkage, and dashboard landing without a second sign-in.
-8. Start the separate full assessment from the dashboard and verify save/resume.
+1. Begin at `https://valoriainstitute.com/valu/register` and complete the Taster.
+2. Confirm that the email is requested only after Taster completion.
+3. Inspect the fresh email link without copying or sharing its token. The visible hostname must be `valoriainstitute.com`; the confirmation path must be `/auth/confirm`; and the validated next destination must be `/auth/callback` with the completed Taster reference.
+4. Open the link. The GET must render the scanner-safe confirmation form without consuming the token.
+5. Press **CONFIRM EMAIL & OPEN DASHBOARD**.
+6. Verify a confirmed Supabase session, exact Taster ownership/linkage, and dashboard landing without a second sign-in.
+7. Start the separate full assessment from the dashboard and verify save/resume.
 
-Do not use a real participant account or copy production participant data into staging. Do not change the production Supabase template until staging passes and production promotion is explicitly authorised.
+Do not use another participant's account or data. Do not expose the one-time confirmation token in logs, screenshots, or support messages. The production email link must be tested successfully before the Cloudflare release.
 
 ## Important implementation note
 
