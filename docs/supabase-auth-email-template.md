@@ -14,15 +14,7 @@ Apply these settings to the production Supabase project for Valoria Institute:
 
 The template intentionally uses `{{ .SiteURL }}` for the scanner-safe confirmation form and `{{ .RedirectTo }}` for the application callback. The application supplies the callback as `https://valoriainstitute.com/auth/callback?pending_taster_id=<completed-Taster-UUID>`. The confirmation handler verifies the token only after the user presses the button, then sets the authenticated session and returns to that callback.
 
-1. Open the **staging** Supabase project.
-2. Go to **Authentication → URL Configuration**.
-3. Set the Site URL to `https://staging.valoriainstitute.com`.
-4. Ensure the allowed redirect URL includes `https://staging.valoriainstitute.com/auth/callback`.
-5. Go to **Authentication → Email Templates → Confirm signup**.
-6. Replace the current template with the HTML below and save.
-7. Do not hard-code the production domain into the staging template. The application supplies a same-origin `emailRedirectTo` callback containing the completed Taster reference.
-
-The current server route sends `emailRedirectTo` as `/auth/callback?pending_taster_id=<completed-Taster-UUID>` on the request's own origin. The template uses `{{ .SiteURL }}` for the confirmation page and `{{ .RedirectTo }}` for that validated callback. A redirect to another origin must never be accepted.
+The current server route sends `emailRedirectTo` as `/auth/callback?pending_taster_id=<completed-Taster-UUID>` on the canonical production origin. The template uses `{{ .SiteURL }}` for the confirmation page and `{{ .RedirectTo }}` for that validated callback. The confirmation handler rejects unapproved destinations and does not consume the one-time token on GET.
 
 ## HTML template
 
