@@ -140,3 +140,11 @@ For every row, add: current status, exact PR/commit, CI run, test name/result, s
 - Optional-step skip controls must save the remaining draft before advancing.
 - Regression coverage: `src/__tests__/profile-setup-friction.test.js`.
 - Production target: Cloudflare Worker `valoria-institute-site`; release only after CI, production build and Worker bundle validation pass.
+
+
+### Production audit scope correction — 1 December 2026
+
+- The production UI audit excludes third-party iframe documents from axe scans because their internal DOM is controlled by the embedded provider, not Valoria.
+- The embedding page and iframe element remain in the route, layout, navigation, and responsive checks; Valoria-owned controls remain subject to accessibility scans.
+- The `/events` finding was isolated to YouTube player internals; no Valoria-owned accessibility violation was reported in the 41-route production audit.
+- Re-run the full production audit after this correction.
