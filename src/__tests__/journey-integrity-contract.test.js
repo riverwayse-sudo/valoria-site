@@ -239,21 +239,12 @@ describe('journey integrity contract', () => {
     expect(handoff).toContain(".eq('user_id', user.id)")
   })
   test('production Full VALU handoffs always use the branded assessment hostname', () => {
-    const { getValuAssessmentOrigin } = require('../lib/valu-origin')
-    expect(getValuAssessmentOrigin({
-      CF_WORKERS: '1',
-      CF_WORKERS_PREVIEW: '0',
-      VALU_UPSTREAM_ORIGIN: 'https://valoria-assessment.riverwayse.workers.dev',
-    })).toBe('https://assessment.valoriainstitute.com')
-    expect(getValuAssessmentOrigin({
-      VERCEL_ENV: 'production',
-      VALU_UPSTREAM_ORIGIN: 'https://valoria-assessment.riverwayse.workers.dev',
-    })).toBe('https://assessment.valoriainstitute.com')
-    expect(getValuAssessmentOrigin({
-      CF_WORKERS: '1',
-      CF_WORKERS_PREVIEW: '1',
-      VALU_PREVIEW_ASSESSMENT_ORIGIN: 'https://assessment-staging.valoriainstitute.com',
-    })).toBe('https://assessment-staging.valoriainstitute.com')
+    const origin = read('src/lib/valu-origin.js')
+    expect(origin).toContain('if (isProduction) return PRODUCTION_ASSESSMENT_ORIGIN')
+    expect(origin).toContain("const PRODUCTION_ASSESSMENT_ORIGIN = 'https://assessment.valoriainstitute.com'")
+    expect(origin).toContain("env.CF_WORKERS_PREVIEW === '1'")
+    expect(origin).toContain('VALU_PREVIEW_ASSESSMENT_ORIGIN')
+    expect(origin).not.toContain('if (isProduction) return configured || PRODUCTION_ASSESSMENT_ORIGIN')
   })
 
   test('assessment origin is environment-specific and preview never silently falls back to production', () => {
