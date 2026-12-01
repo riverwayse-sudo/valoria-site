@@ -183,6 +183,12 @@ try {
             labelOverflow: element.scrollWidth > element.clientWidth + 2 || element.scrollHeight > element.clientHeight + 2,
           }
         })
+        const featureControls = [...document.querySelectorAll(
+          '.tabs a,.controls input,.controls select,.controls button,.filterHelp > summary'
+        )].filter(element => element.getClientRects().length > 0).map(element => ({
+          label: (element.innerText || element.getAttribute('aria-label') || element.getAttribute('placeholder') || '').trim().slice(0, 80),
+          height: Math.round(element.getBoundingClientRect().height),
+        }))
         const registrationForm = {
           email: Boolean(document.querySelector('input[type="email"]')),
           emailReadOnly: Boolean(document.querySelector('input[type="email"]')?.readOnly),
@@ -241,6 +247,7 @@ try {
           assessmentSiteLinks: [navBrand, navDashboard].filter(Boolean),
           tasterEntryLinks,
           actionButtonAlignment,
+          featureControls,
           registrationForm,
           urlTasterId,
           currentPath,
@@ -284,6 +291,9 @@ try {
       }
       if (state.actionButtonAlignment?.some(control => control.labelOverflow)) {
         report.failures.push(`${route.name}/${viewport.name}: action label overflows its control: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.labelOverflow))}`)
+      }
+      if (state.featureControls?.some(control => control.height < 48)) {
+        report.failures.push(`${route.name}/${viewport.name}: marketplace tab or filter control is below 48px: ${JSON.stringify(state.featureControls.filter(control => control.height < 48))}`)
       }
       if (state.revealState?.total !== state.revealState?.visible) report.failures.push(`${route.name}/${viewport.name}: scroll-reveal content remained hidden (${state.revealState?.visible}/${state.revealState?.total})`)
       if (!state.robots.toLowerCase().includes('noindex')) report.failures.push(`${route.name}/${viewport.name}: staging page is missing noindex robots metadata`)
