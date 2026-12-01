@@ -90,7 +90,7 @@ export async function POST(request) {
     return fail('The Taster identity evidence is already linked to another account. Contact Valoria support.', 409)
   }
   if (user.email_confirmed_at) {
-    return NextResponse.json({ already_confirmed: true }, { headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.json({ already_confirmed: true, email }, { headers: { 'Cache-Control': 'no-store' } })
   }
 
   const emailKey = createHash('sha256').update(email).digest('hex')
@@ -127,5 +127,5 @@ export async function POST(request) {
     console.error('VALU Taster confirmation request failed:', resendError.message)
     return fail('Your confirmation email could not be sent right now. Please retry shortly.', 503)
   }
-  return NextResponse.json({ sent: true }, { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json({ sent: true, email }, { headers: { 'Cache-Control': 'no-store' } })
 }
