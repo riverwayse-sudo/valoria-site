@@ -113,3 +113,13 @@ Each requirement must be decomposed into atomic tasks and assigned to a reposito
 ## G. Evidence and updates
 
 For every row, add: current status, exact PR/commit, CI run, test name/result, staging/production environment, date, owner and remaining limitation. Do not replace **AUDIT REQUIRED** with PASS based on memory, summaries, code presence, a merged PR or a successful build alone.
+
+
+### Production UI/UX audit — 1 December 2026
+
+- Read-only Cloudflare production baseline: 41 routes × 3 viewports (123 route/viewport checks); 40 desktop accessibility scans.
+- Baseline report recorded 42 failing route/viewport records. Findings included non-centred navigation/control labels, nested main/contentinfo landmarks caused by the root content region wrapper, event-poster ARIA semantics, unassociated feedback form labels, contrast failures, and the missing legacy `/about` redirect.
+- Applied targeted corrections in the site repository: removed the redundant root landmark wrapper role; centred interactive control labels while preserving left-aligned editorial copy; gave event posters explicit group semantics; associated feedback labels with their form controls; restored `/about` → `/about-us` permanent redirect.
+- Updated the read-only audit to retain actionable axe node selectors/markup for any remaining accessibility findings.
+- Validation before production release: 54 Jest suites / 452 tests passed; production build passed; Cloudflare Worker bundle validation passed; production smoke test passed; secret scan and environment parity passed.
+- Remaining acceptance: rerun the full production browser audit after deployment, inspect any remaining contrast findings, and complete the real account confirmation-link → session restoration → saved Taster → dashboard journey with an existing unconfirmed account. Do not infer email delivery or end-to-end authentication success from build/smoke tests.
