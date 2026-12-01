@@ -103,7 +103,7 @@ function FeedbackForm() {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div>
-              <label style={labelStyle}>Did you attend?</label>
+              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={labelStyle}>Did you attend?</legend>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {[['live', 'Yes, live'], ['replay', 'Watched the replay'], ['no', "Couldn't make it"]].map(([val, lbl]) => (
                   <button key={val} type="button" onClick={() => setAttended(val)}
@@ -119,7 +119,7 @@ function FeedbackForm() {
               <div style={{ display: 'flex', gap: 8 }}>
                 {[1, 2, 3, 4, 5].map(n => (
                   <button key={n} type="button" onClick={() => setRating(n)}
-                    style={{ width: 44, height: 44, borderRadius: 8, border: `1px solid ${n <= rating ? GOLD : GLINE2}`, background: n <= rating ? 'rgba(201,168,76,.14)' : 'transparent', color: n <= rating ? GOLD : DIM, fontSize: 18, cursor: 'pointer' }}>
+                    aria-label={`Rate ${n} out of 5`} aria-pressed={rating === n}\n                    style={{ width: 44, height: 44, borderRadius: 8, border: `1px solid ${n <= rating ? GOLD : GLINE2}`, background: n <= rating ? 'rgba(201,168,76,.14)' : 'transparent', color: n <= rating ? GOLD : DIM, fontSize: 18, cursor: 'pointer' }}>
                     ★
                   </button>
                 ))}
@@ -137,11 +137,11 @@ function FeedbackForm() {
             </div>
 
             <div>
-              <label style={labelStyle}>Would you recommend Valoria Institute to a colleague?</label>
+              <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend style={labelStyle}>Would you recommend Valoria Institute to a colleague?</legend>
               <div style={{ display: 'flex', gap: 10 }}>
                 {[[true, 'Yes'], [false, 'No']].map(([val, lbl]) => (
                   <button key={lbl} type="button" onClick={() => setRecommend(val)}
-                    style={{ padding: '10px 20px', borderRadius: 6, border: `1px solid ${recommend === val ? GOLD : GLINE2}`, background: recommend === val ? 'rgba(201,168,76,.1)' : 'transparent', color: recommend === val ? GOLD : DIM, fontSize: 13, cursor: 'pointer' }}>
+                    aria-pressed={recommend === val}\n                    style={{ padding: '10px 20px', borderRadius: 6, border: `1px solid ${recommend === val ? GOLD : GLINE2}`, background: recommend === val ? 'rgba(201,168,76,.1)' : 'transparent', color: recommend === val ? GOLD : DIM, fontSize: 13, cursor: 'pointer' }}>
                     {lbl}
                   </button>
                 ))}
