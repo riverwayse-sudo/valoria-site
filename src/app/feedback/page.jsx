@@ -127,13 +127,13 @@ function FeedbackForm() {
             </div>
 
             <div>
-              <label style={labelStyle}>What was most valuable?</label>
-              <textarea value={mostValuable} onChange={e => setMostValuable(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
+              <label htmlFor="feedback-most-valuable" style={labelStyle}>What was most valuable?</label>
+              <textarea id="feedback-most-valuable" value={mostValuable} onChange={e => setMostValuable(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
             </div>
 
             <div>
-              <label style={labelStyle}>What could we improve?</label>
-              <textarea value={improvements} onChange={e => setImprovements(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
+              <label htmlFor="feedback-improvements" style={labelStyle}>What could we improve?</label>
+              <textarea id="feedback-improvements" value={improvements} onChange={e => setImprovements(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
             </div>
 
             <div>
@@ -150,12 +150,12 @@ function FeedbackForm() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div>
-                <label style={labelStyle}>Name (optional)</label>
-                <input value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
+                <label htmlFor="feedback-name" style={labelStyle}>Name (optional)</label>
+                <input id="feedback-name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Email (optional)</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
+                <label htmlFor="feedback-email" style={labelStyle}>Email (optional)</label>
+                <input id="feedback-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
               </div>
             </div>
 
