@@ -8,7 +8,9 @@ function read(relative) {
 describe('staging editorial navigation contract', () => {
   test('only the staging layout receives the staging-site scope', () => {
     const layout = read('src/app/layout.jsx')
-    expect(layout).toContain("className={IS_STAGING ? 'staging-site' : undefined}")
+    expect(layout).toContain("className={IS_STAGING ? 'staging-site site-content-root' : 'site-content-root'}")
+    expect(layout).not.toContain('<div id="site-content-start"')
+    expect(layout).toContain('<body id="site-content-start"')
   })
 
   test('desktop staging navigation is centered, pill-shaped and non-sticky', () => {
