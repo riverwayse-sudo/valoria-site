@@ -331,14 +331,15 @@ describe('journey integrity contract', () => {
     ]) expect(source).toContain(marker)
   })
   
-  test('marketplace uses the canonical public roster and counts multi-capability professionals uniquely', () => {
+  test('marketplace directory lanes follow selected professional capabilities, not an unapproved evidence gate', () => {
     const source = read('src/lib/marketplace-data.js')
+    const directory = read('src/components/MarketplaceDirectory.jsx')
     expect(source).toContain("const SOURCE = 'marketplace_public_roster'")
-    expect(source).toContain('new Set()')
-    expect(source).toContain('row.capabilities')
+    expect(source).toContain('selectedCapabilities')
+    expect(directory).toContain('p.selectedCapabilities || p.selected_capabilities || p.capabilities')
+    expect(directory).not.toContain('marketplace-capability-visibility.cjs')
   })
-
-  test('legacy PRIME color tokens are removed from the active design system', () => {
+test('legacy PRIME color tokens are removed from the active design system', () => {
     const globals = read('src/styles/globals.css')
     const facilitator = read('src/app/facilitators/page.jsx')
     for (const token of ['--teal', '--blue', '--purple', '--amber', '--coral']) {

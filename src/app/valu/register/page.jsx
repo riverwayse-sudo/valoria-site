@@ -8,7 +8,19 @@ const GOLD = '#C9A84C'
 const DARK = '#0F0F1A'
 const MIDNIGHT = '#1A1A2E'
 const PARCHMENT = '#F7F4EE'
-const MUTED = 'rgba(247,244,238,.62)'
+const MUTED = '#B8B6BF'
+const SESSION_CHECK_TIMEOUT_MS = 8000
+
+function withTimeout(promise, timeoutMs, message) {
+  let timeoutId
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error(message)), timeoutMs)
+    }),
+  ]).finally(() => clearTimeout(timeoutId))
+}
+
 const EXPERIENCE = [
   ['0-3', '0–3 years'],
   ['4-8', '4–8 years'],
@@ -27,14 +39,17 @@ export default function ValuRegisterPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
+  const passwordCheck = useMemo(
+    () => hasSession ? { valid: true, errors: [] } : validatePassword(form.password),
+    [form.password, hasSession],
+  )
+  const passwordsMatch = form.password === form.confirmPassword
+
   const valid = useMemo(() => {
     const identityValid = !!(form.name.trim() && form.role.trim() && form.experience && form.email.trim() && form.privacyAcknowledged)
     if (!identityValid) return false
-    return hasSession || (
-      form.password.length >= PASSWORD_POLICY.minLength &&
-      form.password === form.confirmPassword
-    )
-  }, [form, hasSession])
+    return hasSession || (passwordCheck.valid && passwordsMatch)
+  }, [form, hasSession, passwordCheck.valid, passwordsMatch])
 
   async function startTaster(accessToken) {
     const response = await fetch('/api/valu-taster/start', {
@@ -53,13 +68,21 @@ export default function ValuRegisterPage() {
     let active = true
     async function inspectAccount() {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const { data: { session } } = await withTimeout(
+          supabase.auth.getSession(),
+          SESSION_CHECK_TIMEOUT_MS,
+          'We could not check your saved sign-in session within 8 seconds. The registration form is available below. If you already have an account, sign in before continuing.',
+        )
         if (!active) return
         if (!session?.access_token) {
           setCheckingSession(false)
           return
         }
-        const { data: { user }, error: userError } = await supabase.auth.getUser()
+        const { data: { user }, error: userError } = await withTimeout(
+          supabase.auth.getUser(),
+          SESSION_CHECK_TIMEOUT_MS,
+          'We could not verify your saved sign-in session. The registration form is available below. If you already have an account, sign in before continuing.',
+        )
         if (userError || !user) throw userError || new Error('Your Valoria session could not be verified.')
         if (!active) return
         setHasSession(true)
@@ -181,9 +204,11 @@ export default function ValuRegisterPage() {
             <input required type="password" autoComplete="new-password" minLength={PASSWORD_POLICY.minLength} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} style={styles.input} placeholder={`Minimum ${PASSWORD_POLICY.minLength} characters`} />
           </label>
           <p style={styles.small}>{passwordPolicyMessage()}</p>
+          {form.password.length > 0 && <p role="status" aria-live="polite" style={styles.small}>{passwordCheck.valid ? 'Password meets all security requirements.' : passwordCheck.errors.join(' ')}</p>}
           <label style={styles.label}>CONFIRM PASSWORD
             <input required type="password" autoComplete="new-password" minLength={PASSWORD_POLICY.minLength} value={form.confirmPassword} onChange={e => setForm({ ...form, confirmPassword: e.target.value })} style={styles.input} placeholder="Enter your password again" />
           </label>
+          {form.confirmPassword.length > 0 && !passwordsMatch && <p role="alert" style={styles.error}>The passwords do not match. Enter the same password in both fields.</p>}
         </>}
         <label style={styles.consent}>
           <input type="checkbox" required checked={form.privacyAcknowledged} onChange={e => setForm({ ...form, privacyAcknowledged: e.target.checked })} />
@@ -216,7 +241,7 @@ const styles = {
   primary: { width: '100%', minHeight: 48, border: 0, borderRadius: 999, background: GOLD, color: DARK, fontSize: 10, fontWeight: 900, letterSpacing: '.12em', cursor: 'pointer', marginTop: 6 },
   secondary: { width: '100%', minHeight: 44, border: '1px solid rgba(201,168,76,.35)', borderRadius: 999, background: 'transparent', color: GOLD, fontSize: 10, fontWeight: 800, letterSpacing: '.1em', cursor: 'pointer' },
   inlineLink: { color: GOLD, textDecoration: 'underline' },
-  small: { color: 'rgba(247,244,238,.42)', fontSize: 11, lineHeight: 1.65, marginTop: 14 },
+  small: { color: '#B8B6BF', fontSize: 11, lineHeight: 1.65, marginTop: 14 },
   error: { color: '#F0A5A5', fontSize: 12, lineHeight: 1.6 },
   notice: { color: '#D4C9A8', fontSize: 12, lineHeight: 1.6 },
 }
