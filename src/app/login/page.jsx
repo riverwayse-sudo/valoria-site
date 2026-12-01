@@ -299,16 +299,16 @@ export default function LoginPage() {
     try {
       const callback = new URL('/auth/callback', window.location.origin)
       const pendingTasterId = localStorage.getItem('pending_taster_id')
-      if (pendingTasterId) {
-        callback.searchParams.set('pending_taster_id', pendingTasterId)
-      } else if (returnTo.includes('/valu/register') || returnTo.includes('journey=valu_taster')) {
-        // A recovered account may still be before the Taster. Preserve the
-        // account-first intent through email confirmation, without inventing
-        // a completed snapshot ID from stale browser storage.
+      const accountFirstRecovery = returnTo.includes('/valu/register') || returnTo.includes('journey=valu_taster')
+      if (accountFirstRecovery) {
+        // This participant may not have completed the Taster. Preserve the
+        // account-first intent and discard stale browser-local snapshot IDs.
         callback.searchParams.set('valu_taster', '1')
         localStorage.removeItem('pending_taster_id')
         localStorage.removeItem('pending_taster_name')
         localStorage.removeItem('pending_taster_role')
+      } else if (pendingTasterId) {
+        callback.searchParams.set('pending_taster_id', pendingTasterId)
       }
       if (returnTo) callback.searchParams.set('returnTo', returnTo)
       const { error: resendError } = await supabase.auth.resend({
