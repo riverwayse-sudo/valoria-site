@@ -8,7 +8,7 @@ const GOLD = '#C9A84C'
 const MIDNIGHT = '#1A1A2E'
 const PARCHMENT = '#F7F4EE'
 const DARK = '#0F0F1A'
-const DIM = 'rgba(247,244,238,.45)'
+const DIM = '#B8B6BF'
 
 export default function ResetPasswordPage() {
   const [password, setPassword]         = useState('')
