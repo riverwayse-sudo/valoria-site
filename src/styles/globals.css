@@ -327,3 +327,11 @@ html body .nav-cta,
 html body .m-cta {
   justify-content: center !important;
 }
+
+
+/* Navigation triggers are controls, not editorial copy: keep their labels centred. */
+html body .vi-nav .nav-link,
+html body .vi-nav .nav-trigger {
+  text-align: center !important;
+  justify-content: center !important;
+}
