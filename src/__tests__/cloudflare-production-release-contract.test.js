@@ -14,8 +14,8 @@ describe('Cloudflare production release contract', () => {
     expect(workflow).toContain('runs-on: ubuntu-24.04')
     expect(workflow).not.toMatch(/vercel deploy/i)
     const config = read('wrangler.jsonc')
-    expect(config).toContain('"redactQueryString": true')
-    expect(config).toContain('"headSamplingRate": 0.1')
+    expect(config).toContain('"redact_query_string": true')
+    expect(config).toContain('"head_sampling_rate": 0.1')
     expect(config).toContain('"enabled": false')
   })
 
