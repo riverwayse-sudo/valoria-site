@@ -27,14 +27,13 @@ export default function ValuRegisterPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
+  const passwordCheck = useMemo(() => validatePassword(form.password), [form.password])
+  const passwordsMatch = form.password === form.confirmPassword
   const valid = useMemo(() => {
     const identityValid = !!(form.name.trim() && form.role.trim() && form.experience && form.email.trim() && form.privacyAcknowledged)
     if (!identityValid) return false
-    return hasSession || (
-      form.password.length >= PASSWORD_POLICY.minLength &&
-      form.password === form.confirmPassword
-    )
-  }, [form, hasSession])
+    return hasSession || (passwordCheck.valid && passwordsMatch)
+  }, [form, hasSession, passwordCheck.valid, passwordsMatch])
 
   async function startTaster(accessToken) {
     const response = await fetch('/api/valu-taster/start', {
@@ -181,9 +180,13 @@ export default function ValuRegisterPage() {
             <input required type="password" autoComplete="new-password" minLength={PASSWORD_POLICY.minLength} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} style={styles.input} placeholder={`Minimum ${PASSWORD_POLICY.minLength} characters`} />
           </label>
           <p style={styles.small}>{passwordPolicyMessage()}</p>
+          <p role="status" aria-live="polite" style={styles.small}>
+            {passwordCheck.valid ? 'Password meets all security requirements.' : passwordCheck.errors.join(' ')}
+          </p>
           <label style={styles.label}>CONFIRM PASSWORD
             <input required type="password" autoComplete="new-password" minLength={PASSWORD_POLICY.minLength} value={form.confirmPassword} onChange={e => setForm({ ...form, confirmPassword: e.target.value })} style={styles.input} placeholder="Enter your password again" />
           </label>
+          {form.confirmPassword && !passwordsMatch && <p role="alert" style={styles.error}>The passwords do not match. Re-enter the same password in both fields.</p>}
         </>}
         <label style={styles.consent}>
           <input type="checkbox" required checked={form.privacyAcknowledged} onChange={e => setForm({ ...form, privacyAcknowledged: e.target.checked })} />
