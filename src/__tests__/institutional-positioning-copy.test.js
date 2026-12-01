@@ -86,4 +86,16 @@ describe('institutional positioning and public copy contract', () => {
     expect(terms).toContain('de-identified score profile')
     expect(terms).toContain('Valoria continues to treat the score profile as personal data')
   })
+
+  test('terms distinguish listing eligibility from capability placement without exposing internal assessment mechanics', () => {
+    const terms = read('src/app/terms-of-use/page.jsx')
+    expect(terms).toContain('Basic listing')
+    expect(terms).toContain('Full listing')
+    expect(terms).toContain('35 points')
+    expect(terms).toContain('no separate public-versus-registered visibility setting')
+    expect(terms).toContain('capability-specific placement')
+    expect(terms).toContain('de-identified score profile')
+    expect(terms).not.toMatch(/integrity flags|uniform responses|rushing through questions|score penalty|1 of 58|1 of 9/i)
+  })
+
 })
