@@ -8,7 +8,9 @@ export function getValuAssessmentOrigin(env = process.env) {
     ? env.VALU_PREVIEW_ASSESSMENT_ORIGIN || env.VALU_UPSTREAM_ORIGIN
     : env.VALU_UPSTREAM_ORIGIN)?.trim()
 
-  if (isProduction) return configured || PRODUCTION_ASSESSMENT_ORIGIN
+  // Production handoffs must always use the branded custom domain. Never let a
+  // stale runtime variable expose the underlying workers.dev implementation URL.
+  if (isProduction) return PRODUCTION_ASSESSMENT_ORIGIN
   if (!configured) return null
 
   try {
