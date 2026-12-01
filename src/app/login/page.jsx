@@ -122,7 +122,7 @@ export default function LoginPage() {
           })
           const startData = await startRes.json().catch(() => ({}))
           if (!startRes.ok || !startData.url) {
-            setError(startData.error || 'We could not securely continue your VALU Taster. Please try again.')
+            setError(startData.error || 'We could not securely continue your VALU Index Taster. Please try again.')
             setLoading(false)
             return
           }
