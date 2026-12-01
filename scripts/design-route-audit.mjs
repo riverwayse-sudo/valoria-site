@@ -217,7 +217,7 @@ for (const route of routes) {
           .filter(visible).map(element => getComputedStyle(element).textAlign)
         const interactiveControls = [...document.querySelectorAll([
           'button:not(.valu-option):not([type="checkbox"]):not([type="radio"])',
-          'a[role="button]', 'a.btn', 'a.btn-gold', 'a.btn-primary', 'a.btn-secondary',
+          'a[role="button"]', 'a.btn', 'a.btn-gold', 'a.btn-primary', 'a.btn-secondary',
           'a.btn-outline', 'a.btn-ghost', 'a[class*="cta"]',
           '.nav-link', '.nav-trigger', '.nav-cta',
           'input[type="button"]', 'input[type="submit"]', 'input[type="reset"]',
@@ -227,7 +227,7 @@ for (const route of routes) {
           const rect = element.getBoundingClientRect()
           const style = getComputedStyle(element)
           return {
-            label: (element.innerText || element.value || element.getAttribute('aria-label') || element.getAttribute('title') || '').trim().replace(/\\s+/g, ' ').slice(0, 80),
+            label: (element.innerText || element.value || element.getAttribute('aria-label') || element.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 80),
             tag: element.tagName.toLowerCase(),
             className: typeof element.className === 'string' ? element.className : '',
             width: Math.round(rect.width * 10) / 10,
