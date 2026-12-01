@@ -26,6 +26,8 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     const identityHash = params.get('identity_hash')
     const requestedReturnTo = params.get('returnTo') || ''
+    const suppliedEmail = params.get('email') || ''
+    if (suppliedEmail) setForm(current => ({ ...current, email: suppliedEmail.trim().toLowerCase() }))
     try {
       const requestedTarget = new URL(requestedReturnTo, window.location.origin)
       if (requestedTarget.origin === window.location.origin) {
@@ -82,7 +84,61 @@ export default function LoginPage() {
       const { data: { session } } = await supabase.auth.getSession()
 
       // Complete a professional VALU Index Taster handoff that was paused for email confirmation.
-      const pendingTasterId = localStorage.getItem('pending_taster_id')
+      const accountMetadata = user?.user_metadata || {}
+      const loginParams = new URLSearchParams(window.location.search)
+      const explicitPendingTasterId = loginParams.get('pending_taster_id')
+      const storedPendingTasterId = localStorage.getItem('pending_taster_id')
+      // For account-first professional journeys, a browser-local ID is not
+      // proof that a Taster was completed. Only an ID explicitly carried by
+      // the verified continuation URL may enter the legacy linking path.
+      const pendingTasterId = explicitPendingTasterId || (
+        accountMetadata.valu_taster_signup === true ? null : storedPendingTasterId
+      )
+      if (accountMetadata.valu_taster_signup === true && storedPendingTasterId && !explicitPendingTasterId) {
+        localStorage.removeItem('pending_taster_id')
+        localStorage.removeItem('pending_taster_name')
+        localStorage.removeItem('pending_taster_role')
+      }
+
+      // Existing professional accounts enter the same Taster-first journey.
+      // Only an explicitly saved Taster ID may use the legacy snapshot-link path.
+      if (!pendingTasterId && (
+        accountMetadata.user_type === 'professional' ||
+        accountMetadata.valu_taster_signup === true ||
+        Boolean(accountMetadata.role)
+      )) {
+        const hasTasterDetails = Boolean(
+          accountMetadata.valu_taster_signup === true &&
+          accountMetadata.privacy_acknowledged === true &&
+          (accountMetadata.full_name || accountMetadata.display_name) &&
+          accountMetadata.role &&
+          accountMetadata.experience
+        )
+        if (hasTasterDetails && session?.access_token) {
+          const startRes = await fetch('/api/valu-taster/start', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            cache: 'no-store',
+          })
+          const startData = await startRes.json().catch(() => ({}))
+          if (!startRes.ok || !startData.url) {
+            setError(startData.error || 'We could not securely continue your VALU Index Taster. Please try again.')
+            setLoading(false)
+            return
+          }
+          const destination = new URL(startData.url, window.location.origin)
+          if (destination.origin !== window.location.origin) {
+            setError('The Valoria continuation destination could not be verified.')
+            setLoading(false)
+            return
+          }
+          redirectAfterLogin(`${destination.pathname}${destination.search}${destination.hash}`)
+          return
+        }
+        redirectAfterLogin('/valu/register/?journey=valu_taster')
+        return
+      }
+
       if (pendingTasterId && session?.access_token) {
         const linkRes = await fetch('/api/link-taster', {
           method: 'POST',
@@ -216,7 +272,7 @@ export default function LoginPage() {
         redirectAfterLogin('/dashboard')
       }
     } catch (err) {
-      if (/email not confirmed|confirm your email/i.test(err?.message || '')) {
+      if (err?.code === 'email_not_confirmed' || err?.code === 'signup_disabled' && /email/i.test(err?.message || '') || /email not confirmed|email_not_confirmed|confirm your email/i.test(err?.message || '')) {
         setConfirmationRequired(true)
         setError('Your account exists, but its email address has not yet been confirmed. Send a secure confirmation link to continue.')
       } else {
@@ -243,7 +299,17 @@ export default function LoginPage() {
     try {
       const callback = new URL('/auth/callback', window.location.origin)
       const pendingTasterId = localStorage.getItem('pending_taster_id')
-      if (pendingTasterId) callback.searchParams.set('pending_taster_id', pendingTasterId)
+      const accountFirstRecovery = returnTo.includes('/valu/register') || returnTo.includes('journey=valu_taster')
+      if (accountFirstRecovery) {
+        // This participant may not have completed the Taster. Preserve the
+        // account-first intent and discard stale browser-local snapshot IDs.
+        callback.searchParams.set('valu_taster', '1')
+        localStorage.removeItem('pending_taster_id')
+        localStorage.removeItem('pending_taster_name')
+        localStorage.removeItem('pending_taster_role')
+      } else if (pendingTasterId) {
+        callback.searchParams.set('pending_taster_id', pendingTasterId)
+      }
       if (returnTo) callback.searchParams.set('returnTo', returnTo)
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',

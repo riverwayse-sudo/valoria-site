@@ -39,12 +39,20 @@ function AuthCallbackFlow() {
         if (userError || !user) throw userError || new Error('Your account session could not be verified.')
 
         const identityHash = params.get('identity_hash') || sessionStorage.getItem('pending_identity_hash')
-        const pendingTasterId = params.get('pending_taster_id') || localStorage.getItem('pending_taster_id')
+        const accountFirstTaster = params.get('valu_taster') === '1'
+        // Account-first confirmation means no Taster snapshot exists yet.
+        // Ignore stale browser-local IDs so they cannot trigger a false link.
+        const pendingTasterId = params.get('pending_taster_id') || (
+          accountFirstTaster ? null : localStorage.getItem('pending_taster_id')
+        )
 
         // Legacy account-first Taster registrations still use this explicit
         // callback parameter. New public journeys complete the Taster first and
         // arrive here with pending_taster_id so the saved result is linked.
-        if (params.get('valu_taster') === '1' && !identityHash && !pendingTasterId) {
+        if (accountFirstTaster && !identityHash && !params.get('pending_taster_id')) {
+          localStorage.removeItem('pending_taster_id')
+          localStorage.removeItem('pending_taster_name')
+          localStorage.removeItem('pending_taster_role')
           if (!user.email_confirmed_at) throw new Error('Confirm your email before beginning the VALU Index Taster.')
           if (user.user_metadata?.valu_taster_signup !== true) {
             throw new Error('Your professional Taster registration could not be verified. Please sign in and complete your details.')
