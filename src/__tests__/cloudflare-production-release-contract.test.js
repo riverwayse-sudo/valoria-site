@@ -8,6 +8,9 @@ describe('Cloudflare production release contract', () => {
     const workflow = read('.github/workflows/cloudflare-site-worker-deploy.yml')
     expect(workflow).toContain('wrangler deploy --config wrangler.jsonc --keep-vars')
     expect(workflow).not.toMatch(/vercel deploy/i)
+    const config = read('wrangler.jsonc')
+    expect(config).toContain('"redact_query_string": true')
+    expect(config).toContain('"head_sampling_rate": 0.1')
   })
 
   test('the main branch cannot trigger an automatic staging deployment', () => {
