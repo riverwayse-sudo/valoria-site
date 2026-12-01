@@ -10,6 +10,7 @@ export function getValuAssessmentOrigin(env = process.env) {
 
   // Production handoffs must always use the branded custom domain. Never let a
   // stale runtime variable expose the underlying workers.dev implementation URL.
+  // [deploy-production] Canonical assessment origin is a release invariant.
   if (isProduction) return PRODUCTION_ASSESSMENT_ORIGIN
   if (!configured) return null
 
