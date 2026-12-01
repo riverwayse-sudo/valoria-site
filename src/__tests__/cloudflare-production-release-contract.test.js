@@ -65,4 +65,15 @@ describe('Cloudflare production release contract', () => {
     expect(production).not.toContain("cat > .env <<'EOF'")
   })
 
+
+  test('post-Taster confirmation uses Supabase Admin link generation and verified Resend delivery', () => {
+    const confirmation = read('src/app/api/valu-taster/complete/route.js')
+    expect(confirmation).toContain('auth/v1/admin/generate_link')
+    expect(confirmation).toContain('process.env.RESEND_API_KEY')
+    expect(confirmation).toContain('https://api.resend.com/emails')
+    expect(confirmation).toContain('Valoria Institute <info@valoriainstitute.com>')
+    expect(confirmation).toContain('Idempotency-Key')
+    expect(confirmation).not.toContain('publicClient.auth.resend')
+  })
+
 })
