@@ -16,7 +16,7 @@ describe('professional profile setup friction controls', () => {
   test('location and experience can be skipped', () => {
     expect(setup).toContain("key:'location', kind:'field-pair'")
     expect(setup).toContain("{ key:'years_experience', placeholder:'Years of experience'")
-    expect(setup).toContain("validator:'number',\n  ], required:false })")
+    expect(setup).toMatch(/key:'location',[\\s\\S]*?validator:'number',[\\s\\S]*?required:false/)
   })
 
   test('credentials and external profile links are optional', () => {
