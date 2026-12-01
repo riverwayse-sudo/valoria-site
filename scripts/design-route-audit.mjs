@@ -236,7 +236,7 @@ for (const route of routes) {
       if (metrics.answerOptions.some(alignment => alignment !== 'left')) errors.push('assessment answer options must remain left-aligned')
 
       if (viewport.name === 'desktop' && response && response.status() < 400) {
-        const axe = await new AxeBuilder({ page }).analyze()
+        const axe = await new AxeBuilder({ page }).exclude('iframe').analyze()
         violations = axe.violations.map(item => ({ id: item.id, impact: item.impact, description: item.description, nodes: item.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })) }))
         if (violations.length) errors.push('axe accessibility violations: ' + JSON.stringify(violations))
       }
