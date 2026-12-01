@@ -172,7 +172,7 @@ try {
             try { return new URL(href, window.location.href).pathname } catch { return href }
           })
         const actionButtonAlignment = [...document.querySelectorAll(
-          'button:not(.valu-option),[role="button"]:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a[class*="btn-"],a[class*="cta"],a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,.shortlistCta,.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
+          'button:not(.valu-option),[role="button"]:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a[class*="btn-"],a[class*="cta"],a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,[class*="shortlistCta"],.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
         )].filter(element => element.getClientRects().length > 0).map(element => {
           const rect = element.getBoundingClientRect()
           const style = getComputedStyle(element)
@@ -185,7 +185,7 @@ try {
           }
         })
         const featureControls = [...document.querySelectorAll(
-          'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),select,textarea,.tabs a,.controls button,.filterHelp > summary,.nav-link,.nav-trigger,.nav-cta,.shortlistCta'
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),select,textarea,[class*="tabs"] a,[class*="controls"] button,[class*="filterHelp"] > summary,.nav-link,.nav-trigger,.nav-cta,[class*="shortlistCta"]'
         )].filter(element => element.getClientRects().length > 0).map(element => ({
           label: (element.innerText || element.getAttribute('aria-label') || element.getAttribute('placeholder') || '').trim().slice(0, 80),
           height: Math.round(element.getBoundingClientRect().height),
