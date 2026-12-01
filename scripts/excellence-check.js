@@ -293,6 +293,27 @@ if (!fs.existsSync(globalStylesPath) || !fs.existsSync(rootLayoutPath) || !fs.ex
   }
 }
 
+// Final action-control alignment must override the legacy left-alignment contract
+// without changing the editorial copy contract.
+const finalControlStylesPath = path.join(root, 'src/app/pages.css');
+if (!fs.existsSync(finalControlStylesPath)) {
+  violations.push('final action-control alignment stylesheet is missing');
+} else {
+  const finalControlStyles = fs.readFileSync(finalControlStylesPath, 'utf8');
+  if (!finalControlStyles.includes('FINAL INTERACTION ALIGNMENT CONTRACT')) {
+    violations.push('final action-control alignment contract is missing');
+  }
+  for (const selector of ['html body button', 'html body .btn-gold', 'html body .btn-secondary', 'html body .nav-cta', 'html body .vi-button']) {
+    if (!finalControlStyles.includes(selector)) {
+      violations.push('final action-control centring selector missing: ' + selector);
+    }
+  }
+  const finalLayoutSource = fs.readFileSync(path.join(root, 'src/app/layout.jsx'), 'utf8');
+  if (finalLayoutSource.lastIndexOf("import './pages.css'") < finalLayoutSource.lastIndexOf("import '../styles/design-constitution.css'")) {
+    violations.push('final action-control alignment stylesheet must load after shared design styles');
+  }
+}
+
 const pkg = JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
 if (!pkg.scripts?.['design:check']) violations.push('package.json: design:check gate missing');
 if (!fs.existsSync(path.join(root, 'src/lib/password-policy.js'))) violations.push('authentication control missing: src/lib/password-policy.js');

@@ -14,7 +14,12 @@
     "run_worker_first": true
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "headSamplingRate": 0.1,
+    "redactQueryString": true,
+    "traces": {
+      "enabled": false
+    }
   },
   "vars": {
     "CF_WORKERS": "1"

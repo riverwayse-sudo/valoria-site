@@ -528,3 +528,48 @@
   .insight-card h2 { margin-top: 28px; }
   .valu-hero { min-height: 0; padding: 112px 0 56px; }
 }
+
+
+/* FINAL INTERACTION ALIGNMENT CONTRACT
+   This stylesheet is imported after the shared and page-level design systems.
+   Match the specificity of legacy html/body left-alignment rules so CTA labels
+   remain centred without changing editorial copy or navigation text. */
+html body button,
+html body [role="button"],
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body .btn,
+html body .btn-gold,
+html body .btn-primary,
+html body .btn-secondary,
+html body .btn-tertiary,
+html body .btn-outline,
+html body .btn-ghost,
+html body .wl-btn,
+html body .nav-cta,
+html body .m-cta,
+html body .valu-btn-gold,
+html body .valu-btn-ghost,
+html body .home-pathway-cta,
+html body .home-events-watch-link,
+html body .vcc-bottom-cta,
+html body .vs-btn,
+html body .session-series-primary,
+html body .session-series-secondary,
+html body .vi-button,
+html body .vi-assessment-btn,
+html body .view.viewButton,
+html body .ps-card-cta,
+html body .live-profile-action,
+html body .event-register-button {
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body a[class*="btn-"],
+html body a[class*="cta"],
+html body a[role="button"] {
+  text-align: center !important;
+}
