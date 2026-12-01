@@ -65,6 +65,7 @@ const nextConfig = {
       // Preserve the public URLs used in older campaigns and bookmarks while
       // keeping one canonical destination for each institutional page.
       { source: '/assessment', destination: '/valu', permanent: true },
+      { source: '/about', destination: '/about-us', permanent: true },
       { source: '/privacy', destination: '/privacypolicy', permanent: true },
       { source: '/terms', destination: '/terms-of-use', permanent: true },
     ]
