@@ -626,9 +626,15 @@ test('legacy PRIME color tokens are removed from the active design system', () =
     expect(callback).toContain("if (accountFirstTaster && !identityHash && !params.get('pending_taster_id'))")
   })
 
+  test('existing-account confirmation resend preserves an unfinished Taster journey', () => {
     const login = read('src/app/login/page.jsx')
+    const callback = read('src/app/auth/callback/page.jsx')
     expect(login).toContain("callback.searchParams.set('valu_taster', '1')")
     expect(login).toContain("returnTo.includes('/valu/register')")
+    expect(callback).toContain("const accountFirstTaster = params.get('valu_taster') === '1'")
+    expect(callback).toContain("fetch('/api/valu-taster/start'")
+  })
+
   test('legacy registration URL provides the account-at-entry, Taster-before-confirmation flow', () => {
     const register = read('src/app/valu/register/page.jsx')
     const create = read('src/app/api/valu-taster/register/route.js')
