@@ -308,7 +308,8 @@ if (!fs.existsSync(finalControlStylesPath)) {
       violations.push('final action-control centring selector missing: ' + selector);
     }
   }
-  if (rootLayout.lastIndexOf("import './pages.css'") < rootLayout.lastIndexOf("import '../styles/design-constitution.css'")) {
+  const finalLayoutSource = fs.readFileSync(path.join(root, 'src/app/layout.jsx'), 'utf8');
+  if (finalLayoutSource.lastIndexOf("import './pages.css'") < finalLayoutSource.lastIndexOf("import '../styles/design-constitution.css'")) {
     violations.push('final action-control alignment stylesheet must load after shared design styles');
   }
 }
