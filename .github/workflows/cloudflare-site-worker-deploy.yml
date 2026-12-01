@@ -1,5 +1,6 @@
 # Production promotion is deliberately opt-in. A push must carry [deploy-production],
 # or a manual dispatch must explicitly select DEPLOY.
+# Release authorisation: canonical VALU confirmation handoff to live site.
 name: Deploy Valoria site to Cloudflare production
 
 on:
