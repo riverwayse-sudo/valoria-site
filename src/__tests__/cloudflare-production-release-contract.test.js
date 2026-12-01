@@ -29,4 +29,25 @@ describe('Cloudflare production release contract', () => {
     expect(workflow).toContain('method="post" action="/auth/confirm"')
     expect(workflow).toContain('cache-control: no-store')
   })
+
+  test('production release runs a read-only live UI, responsive and accessibility audit', () => {
+    const workflow = read('.github/workflows/cloudflare-site-worker-deploy.yml')
+    const audit = read('scripts/design-route-audit.mjs')
+    expect(workflow).toContain('node scripts/design-route-audit.mjs')
+    expect(workflow).toContain('@axe-core/playwright@4.10.2')
+    expect(workflow).toContain('PRODUCTION_SITE_URL')
+    expect(audit).toContain('Cloudflare production read-only')
+    expect(audit).not.toMatch(/STAGING_SITE_URL|STAGING_ASSESSMENT_URL/)
+    expect(audit).toContain('new AxeBuilder({ page })')
+  })
+
+  test('public listing rules retain the separate 35-point Full listing threshold', () => {
+    const terms = read('src/app/terms-of-use/page.jsx')
+    expect(terms).toContain('Basic listing')
+    expect(terms).toContain('Full listing')
+    expect(terms).toContain('35 points')
+    expect(terms).toContain('no separate public-versus-registered visibility setting')
+    expect(terms).not.toMatch(/integrity flags|uniform responses|rushing through questions|score penalty|1 of 58|1 of 9/i)
+  })
+
 })
