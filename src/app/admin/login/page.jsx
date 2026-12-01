@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <p style={{ marginTop: '24px', fontSize: '12px', color: 'rgba(247,244,238,.3)', textAlign: 'center' }}>
+        <p style={{ marginTop: '24px', fontSize: '12px', color: 'rgba(247,244,238,.72)', textAlign: 'center' }}>
           Not an admin? This is not the general Valoria Institute login.
         </p>
       </div>
