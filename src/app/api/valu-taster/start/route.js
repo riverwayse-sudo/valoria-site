@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createHash, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
+import { getValuSiteOrigin } from '@/lib/valu-site-origin.cjs'
 
 const HANDOFF_TTL_SECONDS = 60
 
@@ -12,6 +13,8 @@ function responseError(message, status) {
 }
 
 export async function POST(request) {
+  const siteOrigin = getValuSiteOrigin(request.url)
+  if (!siteOrigin) return responseError('Use the official Valoria website to continue your Taster.', 400)
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -76,7 +79,7 @@ export async function POST(request) {
     return responseError('We could not verify your existing VALU journey. Please return to your dashboard and try again.', 503)
   }
   if (completedTaster) {
-    const dashboard = new URL('/dashboard?welcome=profile', request.url)
+    const dashboard = new URL('/dashboard?welcome=profile', siteOrigin)
     return NextResponse.json({ url: dashboard.toString(), already_completed: true }, {
       headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
     })
@@ -100,7 +103,7 @@ export async function POST(request) {
     return responseError('Secure Taster access is temporarily unavailable. Please try again.', 503)
   }
 
-  const destination = new URL('/valu/assessment/?journey=account-first', request.url)
+  const destination = new URL('/valu/assessment/?journey=account-first', siteOrigin)
   destination.hash = new URLSearchParams({ taster_start_code: handoffCode }).toString()
   return NextResponse.json({
     url: destination.toString(),
