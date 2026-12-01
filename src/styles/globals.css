@@ -288,3 +288,57 @@ html body select.vi-select--light:focus-visible {
   box-shadow: 0 0 0 4px var(--vi-select-focus) !important;
 }
 
+/* GLOBAL ACTION CONTROL ALIGNMENT — button labels and contents are centred consistently. */
+/* Keep editorial copy left-aligned while restoring true horizontal and vertical centring
+   for every text-bearing interactive control across site, assessment and dashboard. */
+html body :is(
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  .btn,
+  .btn-gold,
+  .btn-primary,
+  .btn-secondary,
+  .btn-tertiary,
+  .btn-ghost,
+  .btn-outline,
+  .wl-btn,
+  .nav-cta,
+  .valu-btn-gold,
+  .valu-btn-ghost,
+  .home-pathway-cta,
+  .home-events-watch-link,
+  .vcc-bottom-cta,
+  .vs-btn,
+  .session-series-primary,
+  .session-series-secondary,
+  .vi-assessment-btn,
+  .view.viewButton,
+  .ps-card-cta,
+  .live-profile-action
+) {
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Inline controls with text must also centre their label without changing surrounding copy. */
+html body :is(
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  a.btn,
+  a[class*="btn-"],
+  .nav-cta,
+  .wl-btn,
+  .vi-assessment-btn,
+  .view.viewButton,
+  .ps-card-cta,
+  .live-profile-action
+) {
+  text-align: center !important;
+}
