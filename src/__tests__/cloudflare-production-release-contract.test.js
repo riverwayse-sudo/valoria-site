@@ -7,6 +7,10 @@ describe('Cloudflare production release contract', () => {
   test('site production promotion uses Wrangler and preserves existing Worker variables', () => {
     const workflow = read('.github/workflows/cloudflare-site-worker-deploy.yml')
     expect(workflow).toContain('wrangler deploy --config wrangler.jsonc --keep-vars')
+    expect(workflow).toContain('pull_request:')
+    expect(workflow).toContain('github.event.pull_request.merged == true')
+    expect(workflow).toContain("contains(github.event.pull_request.title, '[deploy-production]')")
+    expect(workflow).toContain('ref: main')
     expect(workflow).not.toMatch(/vercel deploy/i)
     const config = read('wrangler.jsonc')
     expect(config).toContain('"redactQueryString": true')
