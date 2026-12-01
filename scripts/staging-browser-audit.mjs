@@ -1,3 +1,4 @@
+// Responsive control audit: five viewport classes across the public and account route matrix.
 // CI uses the Playwright headless shell and the runner's preinstalled browser libraries.
 import fs from 'node:fs/promises'
 import path from 'node:path'
