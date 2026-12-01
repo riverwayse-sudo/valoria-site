@@ -208,7 +208,12 @@ html body .vs-score > p {
   margin-right: 0 !important;
 }
 
-/* Text-bearing CTA controls start at the same left edge as surrounding copy. */
+/* Action controls keep their labels visually centred; navigation labels remain left-aligned. */
+html body button:not(.nav-trigger),
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body [role="button"]:not(.nav-trigger),
 html body .btn-gold,
 html body .btn-secondary,
 html body .btn-tertiary,
@@ -220,9 +225,10 @@ html body .valu-conversion .vcc-bottom-cta,
 html body .vs-btn,
 html body .session-series-primary,
 html body .session-series-secondary {
-  justify-content: flex-start !important;
-  text-align: left !important;
+  justify-content: center !important;
+  text-align: center !important;
 }
+html body .nav-trigger { text-align: left !important; }
 
 /* Respect reduced-motion preferences across every route, including page-specific animation systems. */
 @media (prefers-reduced-motion: reduce) {
