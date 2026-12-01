@@ -12,9 +12,9 @@ Apply these settings to the production Supabase project for Valoria Institute:
 4. Remove the legacy `https://valoria-final.vercel.app` and Vercel preview redirects from the production allowlist. Do not add the staging hostname to the production project.
 5. Open **Authentication → Email Templates → Confirm signup** and use the HTML and plain-text template below.
 
-The template intentionally uses `{{ .SiteURL }}` for the scanner-safe confirmation form and `{{ .RedirectTo }}` for the application callback. The application supplies the callback as `https://valoriainstitute.com/auth/callback?pending_taster_id=<completed-Taster-UUID>`. The confirmation handler verifies the token only after the user presses the button, then sets the authenticated session and returns to that callback.
+The template intentionally uses the fixed production origin `https://valoriainstitute.com` for the scanner-safe confirmation form and `{{ .RedirectTo }}` for the application callback. The application supplies the callback as `https://valoriainstitute.com/auth/callback?pending_taster_id=<completed-Taster-UUID>`. The confirmation handler verifies the token only after the user presses the button, then sets the authenticated session and returns to that callback.
 
-The current server route sends `emailRedirectTo` as `/auth/callback?pending_taster_id=<completed-Taster-UUID>` on the canonical production origin. The template uses `{{ .SiteURL }}` for the confirmation page and `{{ .RedirectTo }}` for that validated callback. The confirmation handler rejects unapproved destinations and does not consume the one-time token on GET.
+The current server route sends `emailRedirectTo` as `/auth/callback?pending_taster_id=<completed-Taster-UUID>` on the canonical production origin. The template uses the fixed production origin `https://valoriainstitute.com` for the confirmation page and `{{ .RedirectTo }}` for that validated callback. The confirmation handler rejects unapproved destinations and does not consume the one-time token on GET.
 
 ## HTML template
 
@@ -45,7 +45,7 @@ The current server route sends `emailRedirectTo` as `/auth/callback?pending_tast
             <p style="margin:0 0 24px;font-family:'Raleway',sans-serif;font-size:15px;line-height:1.75;color:#2E2E4A;">Your VALU Index Taster is complete and your responses are saved. Confirm your email address to activate your account and open your Valoria dashboard.</p>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr><td align="center" style="padding:8px 0 26px;">
-                <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}" style="display:inline-block;padding:15px 28px;background:#C9A84C;color:#1A1A2E;text-decoration:none;font-family:'Raleway',sans-serif;font-size:12px;line-height:1.4;font-weight:800;letter-spacing:.1em;border-radius:999px;">CONFIRM EMAIL &amp; OPEN DASHBOARD</a>
+                <a href="https://valoriainstitute.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}" style="display:inline-block;padding:15px 28px;background:#C9A84C;color:#1A1A2E;text-decoration:none;font-family:'Raleway',sans-serif;font-size:12px;line-height:1.4;font-weight:800;letter-spacing:.1em;border-radius:999px;">CONFIRM EMAIL &amp; OPEN DASHBOARD</a>
               </td></tr>
             </table>
             <div style="padding:18px 20px;background:#EDE8DC;border-radius:8px;">
@@ -54,8 +54,6 @@ The current server route sends `emailRedirectTo` as `/auth/callback?pending_tast
               <p style="margin:0 0 8px;font-family:'Raleway',sans-serif;font-size:13px;line-height:1.65;color:#2E2E4A;"><strong>02 — Open your dashboard.</strong> Your completed Taster will be connected to this account.</p>
               <p style="margin:0;font-family:'Raleway',sans-serif;font-size:13px;line-height:1.65;color:#2E2E4A;"><strong>03 — Continue when ready.</strong> The full VALU Index assessment is a separate next step.</p>
             </div>
-            <p style="margin:24px 0 0;font-family:'Raleway',sans-serif;font-size:12px;line-height:1.7;color:#5B5B68;">If the button does not work, copy this address into your browser:</p>
-            <p style="margin:8px 0 0;word-break:break-all;font-family:'Raleway',sans-serif;font-size:11px;line-height:1.6;color:#5B5B68;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}</p>
             <p style="margin:24px 0 0;font-family:'Raleway',sans-serif;font-size:12px;line-height:1.7;color:#5B5B68;">If you did not create this Valoria account, you can safely ignore this email.</p>
           </td>
         </tr>
@@ -82,7 +80,7 @@ Your VALU Index Taster is complete and your responses are saved.
 
 Confirm your email address to activate your account and open your Valoria dashboard:
 
-{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}
+https://valoriainstitute.com/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}
 
 After confirmation:
 1. Your completed Taster is connected to this account.
