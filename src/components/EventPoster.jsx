@@ -15,7 +15,7 @@ export default function EventPoster({ session }) {
   const rest = titleParts.slice(1).join(': ')
 
   return (
-    <div className="event-poster" aria-label={`${session.title} — ${date}`}>
+    <div className="event-poster" role="group" aria-label={`${session.title} — ${date}`}>
       <div className="poster-noise" aria-hidden="true" />
       <div className="poster-top">
         <span>THE PROFESSIONAL<br />STANDARD SERIES</span>
