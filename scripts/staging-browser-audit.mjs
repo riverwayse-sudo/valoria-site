@@ -167,6 +167,15 @@ try {
             const href = a.getAttribute('href') || ''
             try { return new URL(href, window.location.href).pathname } catch { return href }
           })
+        const actionButtonAlignment = [...document.querySelectorAll(
+          '.btn-gold,.btn-primary,.btn-secondary,.btn-tertiary,.btn-outline,.btn-ghost,.wl-btn,.nav-cta,.m-cta,.home-pathway-cta,.home-events-watch-link,.vcc-bottom-cta,.vs-btn,.session-series-primary,.session-series-secondary,.vi-button,.vi-assessment-btn,.view.viewButton,.ps-card-cta,.live-profile-action,.event-register-button,.vi-submit-morph,.valu-assessment-back'
+        )].filter(element => element.getClientRects().length > 0).map(element => ({
+          label: (element.innerText || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+          textAlign: getComputedStyle(element).textAlign,
+        }))
+        const answerOptionAlignment = [...document.querySelectorAll('.valu-assessment-page .valu-option')]
+          .filter(element => element.getClientRects().length > 0)
+          .map(element => getComputedStyle(element).textAlign)
         const registrationForm = {
           email: Boolean(document.querySelector('input[type="email"]')),
           emailReadOnly: Boolean(document.querySelector('input[type="email"]')?.readOnly),
@@ -224,6 +233,8 @@ try {
           visibleInternalTerms,
           assessmentSiteLinks: [navBrand, navDashboard].filter(Boolean),
           tasterEntryLinks,
+          actionButtonAlignment,
+          answerOptionAlignment,
           registrationForm,
           urlTasterId,
           currentPath,
@@ -259,6 +270,12 @@ try {
       if (navigationError) report.failures.push(`${route.name}/${viewport.name}: navigation failed: ${navigationError}`)
       if (status === null || status >= 400) report.failures.push(`${route.name}/${viewport.name}: HTTP ${status}`)
       if (state.horizontalOverflow) report.failures.push(`${route.name}/${viewport.name}: horizontal overflow`)
+      if (state.actionButtonAlignment?.some(control => control.textAlign !== 'center')) {
+        report.failures.push(`${route.name}/${viewport.name}: action button labels are not centred: ${JSON.stringify(state.actionButtonAlignment.filter(control => control.textAlign !== 'center'))}`)
+      }
+      if (state.answerOptionAlignment?.some(alignment => alignment !== 'left')) {
+        report.failures.push(`${route.name}/${viewport.name}: assessment answer options must remain left-aligned for scanning`)
+      }
       if (state.revealState?.total !== state.revealState?.visible) report.failures.push(`${route.name}/${viewport.name}: scroll-reveal content remained hidden (${state.revealState?.visible}/${state.revealState?.total})`)
       if (!state.robots.toLowerCase().includes('noindex')) report.failures.push(`${route.name}/${viewport.name}: staging page is missing noindex robots metadata`)
       if (!route.name.startsWith('auth-confirm') && !state.banner.includes('STAGING PREVIEW')) report.failures.push(`${route.name}/${viewport.name}: staging banner is missing`)
