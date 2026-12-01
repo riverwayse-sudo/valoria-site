@@ -3,11 +3,70 @@ import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { getValuSiteOrigin } from '@/lib/valu-site-origin.cjs'
 
-function fail(message, status) {
+function fail(message, status, headers = {}) {
   return NextResponse.json({ error: message }, {
     status,
-    headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+    headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...headers },
   })
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character])
+}
+
+function confirmationEmailHtml(actionLink) {
+  const safeLink = escapeHtml(actionLink)
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Confirm your Valoria Institute account</title></head>
+<body style="margin:0;padding:0;background:#F7F4EE;font-family:'Raleway',Arial,Helvetica,sans-serif;color:#1A1A2E">
+  <span style="display:none!important;visibility:hidden;opacity:0;height:0;width:0;overflow:hidden">Your Taster is saved. Confirm your email to return to Valoria.</span>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#F7F4EE;padding:36px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#FAFAF7;border:1px solid #EDE8DC">
+        <tr><td style="padding:34px 36px 26px;background:#1A1A2E">
+          <p style="margin:0;color:#C9A84C;font-size:11px;font-weight:800;letter-spacing:3px">VALORIA INSTITUTE</p>
+          <p style="margin:12px 0 0;color:#F7F4EE;font-size:10px;font-weight:700;letter-spacing:2px">WORTH. BUILT.</p>
+        </td></tr>
+        <tr><td style="padding:42px 36px 18px">
+          <p style="margin:0 0 14px;color:#806020;font-size:10px;font-weight:800;letter-spacing:2px">EMAIL CONFIRMATION</p>
+          <h1 style="margin:0 0 20px;color:#1A1A2E;font-size:30px;line-height:1.2;font-weight:700">Your Taster is saved.</h1>
+          <p style="margin:0 0 16px;color:#2E2E4A;font-size:15px;line-height:1.8">Confirm your email address to secure your Valoria Institute account and return to your dashboard.</p>
+          <p style="margin:0 0 28px;color:#2E2E4A;font-size:14px;line-height:1.8">Your Taster responses have been saved. You will not need to complete the Taster again.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" bgcolor="#C9A84C" style="border-radius:999px">
+            <a href="${safeLink}" target="_blank" rel="noopener" style="display:inline-block;padding:16px 30px;color:#1A1A2E;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:1.4px;border-radius:999px">CONFIRM MY ACCOUNT</a>
+          </td></tr></table>
+          <p style="margin:30px 0 8px;color:#2E2E4A;font-size:12px;line-height:1.7">If the button does not open, copy this secure link into your browser:</p>
+          <p style="margin:0;overflow-wrap:anywhere;font-size:11px;line-height:1.7"><a href="${safeLink}" style="color:#806020">${safeLink}</a></p>
+          <p style="margin:28px 0 0;color:#6B6875;font-size:11px;line-height:1.7">If you did not create this account, you can ignore this email.</p>
+        </td></tr>
+        <tr><td style="padding:22px 36px;background:#EDE8DC">
+          <p style="margin:0;color:#6B6875;font-size:10px;line-height:1.7">VALORIA INSTITUTE · WORTH. BUILT.</p>
+          <p style="margin:6px 0 0;color:#6B6875;font-size:10px;line-height:1.7">This is an automated account-security message.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`
+}
+
+function confirmationEmailText(actionLink) {
+  return [
+    'VALORIA INSTITUTE',
+    'WORTH. BUILT.',
+    '',
+    'Your Taster is saved.',
+    '',
+    'Confirm your email address to secure your Valoria Institute account and return to your dashboard.',
+    'Your Taster responses have been saved. You will not need to complete the Taster again.',
+    '',
+    'Confirm your account:',
+    actionLink,
+    '',
+    'If you did not create this account, you can ignore this email.',
+  ].join('\n')
 }
 
 export async function POST(request) {
@@ -17,10 +76,10 @@ export async function POST(request) {
   }
   const siteOrigin = getValuSiteOrigin(request.url)
   if (!siteOrigin) return fail('Use the official Valoria website to confirm your account.', 400)
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const url = String(process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\\/+$/, '')
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !anonKey || !serviceKey) return fail('The confirmation service is not configured.', 503)
+  const resendApiKey = process.env.RESEND_API_KEY
+  if (!url || !serviceKey || !resendApiKey) return fail('The confirmation service is not configured.', 503)
 
   let body
   try { body = await request.json() } catch { return fail('Invalid confirmation request.', 400) }
@@ -118,17 +177,75 @@ export async function POST(request) {
     return fail('Confirmation is temporarily unavailable. Please try again shortly.', 503)
   }
 
-  const publicClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const redirect = new URL('/auth/callback', siteOrigin)
   redirect.searchParams.set('pending_taster_id', tasterId)
-  const { error: resendError } = await publicClient.auth.resend({
-    type: 'signup',
-    email,
-    options: { emailRedirectTo: redirect.toString() },
-  })
-  if (resendError) {
-    console.error('VALU Taster confirmation request failed:', resendError.message)
+  let generatedLink
+  try {
+    const generated = await fetch(`${url}/auth/v1/admin/generate_link`, {
+      method: 'POST',
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'signup', email, redirect_to: redirect.toString() }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    })
+    const payload = await generated.json().catch(() => ({}))
+    generatedLink = payload?.action_link || payload?.properties?.action_link
+    if (!generated.ok || !generatedLink) {
+      console.error('VALU confirmation link generation failed:', { status: generated.status, code: payload?.code || payload?.error_code || 'unknown' })
+      return fail('Your confirmation link could not be prepared right now. Please retry shortly.', 503)
+    }
+  } catch (error) {
+    console.error('VALU confirmation link generation failed:', error?.message || error)
+    return fail('Your confirmation link could not be prepared right now. Please retry shortly.', 503)
+  }
+
+  let actionUrl
+  try {
+    actionUrl = new URL(generatedLink)
+    const expectedSupabaseOrigin = new URL(url).origin
+    const redirectTo = actionUrl.searchParams.get('redirect_to')
+    if (actionUrl.protocol !== 'https:' || actionUrl.origin !== expectedSupabaseOrigin ||
+        !redirectTo || new URL(redirectTo).origin !== siteOrigin) {
+      return fail('The confirmation link could not be validated. Please retry shortly.', 502)
+    }
+  } catch {
+    return fail('The confirmation link could not be validated. Please retry shortly.', 502)
+  }
+
+  const idempotencyKey = `valu-taster-confirm-${tasterId}-${Math.floor(Date.now() / 3600000)}`
+  try {
+    const sent = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: 'Valoria Institute <info@valoriainstitute.com>',
+        to: [email],
+        subject: 'Confirm your Valoria Institute account',
+        html: confirmationEmailHtml(generatedLink),
+        text: confirmationEmailText(generatedLink),
+      }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    })
+    const payload = await sent.json().catch(() => ({}))
+    if (!sent.ok) {
+      console.error('VALU confirmation email delivery failed:', { status: sent.status, code: payload?.name || payload?.code || 'resend_error' })
+      if (sent.status === 429) {
+        return fail('Too many confirmation emails have been requested. Please try again later.', 429, {
+          'Retry-After': sent.headers.get('retry-after') || '3600',
+        })
+      }
+      return fail('Your confirmation email could not be sent right now. Please retry shortly.', 503)
+    }
+    console.info('VALU confirmation email accepted by Resend:', { id: payload?.id || 'accepted', taster_id: tasterId })
+  } catch (error) {
+    console.error('VALU confirmation email delivery failed:', error?.message || error)
     return fail('Your confirmation email could not be sent right now. Please retry shortly.', 503)
   }
+
   return NextResponse.json({ sent: true, email }, { headers: { 'Cache-Control': 'no-store' } })
 }

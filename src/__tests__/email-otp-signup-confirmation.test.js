@@ -72,7 +72,9 @@ describe("email OTP signup confirmation", () => {
     expect(completeRoute).toContain("type: 'signup'");
     expect(completeRoute).toContain("const redirect = new URL('/auth/callback', siteOrigin)");
     expect(completeRoute).toContain("redirect.searchParams.set('pending_taster_id', tasterId)");
-    expect(completeRoute).toContain("emailRedirectTo: redirect.toString()");
+    expect(completeRoute).toContain("redirect_to: redirect.toString()")
+    expect(completeRoute).toContain("auth/v1/admin/generate_link")
+    expect(completeRoute).toContain("https://api.resend.com/emails");
     expect(completeRoute).toContain("candidate.lead_capture_id !== taster.lead_capture_id");
     expect(completeRoute).toContain("lead?.source !== 'valu_taster_signup'");
     expect(completeRoute).toContain("taster.user_id !== user.id")

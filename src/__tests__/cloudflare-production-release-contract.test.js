@@ -11,10 +11,11 @@ describe('Cloudflare production release contract', () => {
     expect(workflow).toContain('github.event.pull_request.merged == true')
     expect(workflow).toContain("contains(github.event.pull_request.title, '[deploy-production]')")
     expect(workflow).toContain('ref: main')
+    expect(workflow).toContain('runs-on: ubuntu-24.04')
     expect(workflow).not.toMatch(/vercel deploy/i)
     const config = read('wrangler.jsonc')
-    expect(config).toContain('"redactQueryString": true')
-    expect(config).toContain('"headSamplingRate": 0.1')
+    expect(config).toContain('"redact_query_string": true')
+    expect(config).toContain('"head_sampling_rate": 0.1')
     expect(config).toContain('"enabled": false')
   })
 
@@ -62,6 +63,17 @@ describe('Cloudflare production release contract', () => {
     expect(production).toContain("cat > .env.local <<'EOF'")
     expect(validation).not.toContain("cat > .env <<'EOF'")
     expect(production).not.toContain("cat > .env <<'EOF'")
+  })
+
+
+  test('post-Taster confirmation uses Supabase Admin link generation and verified Resend delivery', () => {
+    const confirmation = read('src/app/api/valu-taster/complete/route.js')
+    expect(confirmation).toContain('auth/v1/admin/generate_link')
+    expect(confirmation).toContain('process.env.RESEND_API_KEY')
+    expect(confirmation).toContain('https://api.resend.com/emails')
+    expect(confirmation).toContain('Valoria Institute <info@valoriainstitute.com>')
+    expect(confirmation).toContain('Idempotency-Key')
+    expect(confirmation).not.toContain('publicClient.auth.resend')
   })
 
 })
