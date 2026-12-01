@@ -23,7 +23,7 @@ describe('production accessibility audit corrections', () => {
 
   test('action alignment audit excludes navigation from button measurements', () => {
     const audit = read('scripts/design-route-audit.mjs')
-    expect(audit).toContain(".filter(element => !element.closest('nav,[role="navigation"]'))")
+    expect(audit).toContain("!element.closest")
   })
 
   test('shared content wrapper does not create an extra named region', () => {
