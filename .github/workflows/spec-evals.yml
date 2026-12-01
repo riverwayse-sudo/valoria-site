@@ -56,5 +56,5 @@ jobs:
           test -s evals/README.md
           test -s evals/requirements-traceability.md
           grep -q "FR-009" evals/requirements-traceability.md
-          grep -q "Cloudflare staging" .specify/memory/constitution.md
+          grep -q "isolated staging" .specify/memory/constitution.md
           echo "PASS: public-site constitution, spec, plan, tasks and eval traceability are present."
