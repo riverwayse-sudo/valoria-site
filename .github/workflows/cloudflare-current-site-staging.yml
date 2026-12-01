@@ -1,6 +1,13 @@
 name: Validate and deploy current-site audit to isolated Cloudflare staging
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - "src/**"
+      - "scripts/staging-browser-audit.mjs"
+      - ".github/workflows/cloudflare-current-site-staging.yml"
   workflow_dispatch:
     inputs:
       confirm_staging:
@@ -17,7 +24,7 @@ permissions:
 
 jobs:
   deploy-staging:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_staging == 'STAGING' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_staging == 'STAGING') || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.head.ref, 'deploy/staging-current-site-')) }}
     concurrency:
       group: valoria-site-staging-environment
       cancel-in-progress: true
