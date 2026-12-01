@@ -37,6 +37,7 @@ jobs:
     environment: production
     name: Build, deploy and smoke-test production Cloudflare Worker
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -159,3 +160,23 @@ jobs:
             exit 1
           fi
           echo "PASS: public and legacy Taster entry resolves to account-first registration."
+
+      - name: Install pinned Playwright and axe for production UI audit
+        run: npm install --no-save --no-package-lock playwright@1.57.0 @axe-core/playwright@4.10.2
+
+      - name: Install Chromium for production UI audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Run read-only production UI/UX and accessibility audit
+        run: node scripts/design-route-audit.mjs
+        env:
+          PRODUCTION_SITE_URL: "https://valoriainstitute.com"
+          AUDIT_ASSESSMENT: "1"
+
+      - name: Upload production UI/UX audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: valoria-site-production-uiux-audit
+          path: artifacts/production-uiux-audit/
+          if-no-files-found: ignore
