@@ -116,7 +116,7 @@ export async function POST(request) {
   if (createError || !created?.user?.id) {
     // Do not disclose whether an email already has an account.
     console.warn('VALU Taster account creation rejected:', createError?.code || 'user_missing')
-    return fail('We could not create this account. If you already have a Valoria account, sign in and continue.', 409)
+    return NextResponse.json({ code: 'ACCOUNT_ALREADY_EXISTS', error: 'This email is already registered. Sign in to your existing Valoria account. If its email is not confirmed, you can request a fresh confirmation link there.' }, { status: 409, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
   }
 
   const handoffCode = randomBytes(32).toString('base64url')
