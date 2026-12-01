@@ -8,7 +8,7 @@ const GOLD = '#C9A84C'
 const DARK = '#0F0F1A'
 const MID = '#1A1A2E'
 const PARCH = '#F7F4EE'
-const DIM = 'rgba(247,244,238,.5)'
+const DIM = 'rgba(247,244,238,.82)'
 const GLINE2 = 'rgba(201,168,76,.28)'
 
 // useSearchParams() requires a Suspense boundary in the App Router, or the
@@ -69,7 +69,7 @@ function FeedbackForm() {
 
   const labelStyle = {
     fontSize: 11, fontWeight: 700, letterSpacing: '.1em',
-    textTransform: 'uppercase', color: 'rgba(201,168,76,.6)', marginBottom: 8, display: 'block',
+    textTransform: 'uppercase', color: '#E2C97E', marginBottom: 8, display: 'block',
   }
 
   if (status === 'done') {
@@ -127,13 +127,13 @@ function FeedbackForm() {
             </div>
 
             <div>
-              <label style={labelStyle}>What was most valuable?</label>
-              <textarea value={mostValuable} onChange={e => setMostValuable(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
+              <label htmlFor="feedback-most-valuable" style={labelStyle}>What was most valuable?</label>
+              <textarea id="feedback-most-valuable" value={mostValuable} onChange={e => setMostValuable(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
             </div>
 
             <div>
-              <label style={labelStyle}>What could we improve?</label>
-              <textarea value={improvements} onChange={e => setImprovements(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
+              <label htmlFor="feedback-improvements" style={labelStyle}>What could we improve?</label>
+              <textarea id="feedback-improvements" value={improvements} onChange={e => setImprovements(e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical' }} placeholder="Optional" />
             </div>
 
             <div>
@@ -150,12 +150,12 @@ function FeedbackForm() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div>
-                <label style={labelStyle}>Name (optional)</label>
-                <input value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
+                <label htmlFor="feedback-name" style={labelStyle}>Name (optional)</label>
+                <input id="feedback-name" value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Email (optional)</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
+                <label htmlFor="feedback-email" style={labelStyle}>Email (optional)</label>
+                <input id="feedback-email" type="email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
               </div>
             </div>
 
