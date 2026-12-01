@@ -44,7 +44,7 @@
 .career-disclosure>summary::-webkit-details-marker{display:none}
 .career-disclosure>summary::marker{content:""}
 .career-disclosure>summary>span:first-child{display:flex;flex-direction:column;gap:5px}
-.career-disclosure>summary small{font-size:11px;font-weight:500;line-height:1.5;color:rgba(26,26,46,.58)}
+.career-disclosure>summary small{font-size:11px;font-weight:500;line-height:1.5;color:#514C43}
 .career-disclosure>summary:hover{background:rgba(201,168,76,.08)}
 .career-disclosure-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid rgba(201,168,76,.6);border-radius:50%;font-size:20px;font-weight:400;color:#71591F;transition:transform var(--motion-micro) var(--motion-ease)}
 .career-disclosure[open]>summary{background:#EDE8DC}
@@ -58,7 +58,7 @@
 .career-apply-content{padding:22px clamp(16px,3vw,30px) 28px;background:#1A1A2E}
 .career-apply-intro{font-size:12px;line-height:1.7;color:rgba(247,244,238,.7);margin:0 0 20px}
 .career-apply-content .career-form{max-width:640px}
-.career-no-openings-note{text-align:center;font-size:11px;line-height:1.7;color:rgba(26,26,46,.5);margin:18px 0 0}
+.career-no-openings-note{text-align:center;font-size:11px;line-height:1.7;color:#514C43;margin:18px 0 0}
 @media(max-width:640px){.career-role-summary-compact{padding:22px 18px}.career-disclosure>summary{padding:16px 18px}.career-description-content{padding:18px}.career-apply-content{padding:18px 14px}.career-apply-content .career-form-panel{padding:0;box-shadow:none;border-radius:0}}
 
 
