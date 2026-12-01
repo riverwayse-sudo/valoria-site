@@ -699,3 +699,9 @@ html body .vi-footer a.uf-cta {
   line-height: 1.25 !important;
   text-align: center !important;
 }
+
+
+/* WCAG AA: editorial metadata and pale-surface kickers. */
+.insight-kicker{color:#806020}
+.insight-index{color:#666672}
+.bridge-card>.page-kicker{color:#806020}
