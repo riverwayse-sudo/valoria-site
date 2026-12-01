@@ -70,3 +70,8 @@
 @media (prefers-reduced-motion: reduce) {
   .careers-apply-button:hover { transform: none !important; }
 }
+
+
+/* WCAG AA: secondary role details and availability note. */
+.career-disclosure>summary small{color:#625F68}
+.career-no-openings-note{color:#625F68}
