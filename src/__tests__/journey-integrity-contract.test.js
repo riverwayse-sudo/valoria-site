@@ -238,6 +238,24 @@ describe('journey integrity contract', () => {
     expect(handoff).toContain("entry_point: 'dashboard_assessment'")
     expect(handoff).toContain(".eq('user_id', user.id)")
   })
+  test('production Full VALU handoffs always use the branded assessment hostname', () => {
+    const { getValuAssessmentOrigin } = require('../lib/valu-origin')
+    expect(getValuAssessmentOrigin({
+      CF_WORKERS: '1',
+      CF_WORKERS_PREVIEW: '0',
+      VALU_UPSTREAM_ORIGIN: 'https://valoria-assessment.riverwayse.workers.dev',
+    })).toBe('https://assessment.valoriainstitute.com')
+    expect(getValuAssessmentOrigin({
+      VERCEL_ENV: 'production',
+      VALU_UPSTREAM_ORIGIN: 'https://valoria-assessment.riverwayse.workers.dev',
+    })).toBe('https://assessment.valoriainstitute.com')
+    expect(getValuAssessmentOrigin({
+      CF_WORKERS: '1',
+      CF_WORKERS_PREVIEW: '1',
+      VALU_PREVIEW_ASSESSMENT_ORIGIN: 'https://assessment-staging.valoriainstitute.com',
+    })).toBe('https://assessment-staging.valoriainstitute.com')
+  })
+
   test('assessment origin is environment-specific and preview never silently falls back to production', () => {
     const handoff = read('src/app/api/valu-handoff/route.js')
     const config = read('next.config.js')
