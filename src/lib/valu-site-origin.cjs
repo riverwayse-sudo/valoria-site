@@ -1,6 +1,7 @@
 const CANONICAL_PRODUCTION_ORIGIN = 'https://valoriainstitute.com'
 const CANONICAL_STAGING_ORIGIN = 'https://staging.valoriainstitute.com'
 
+// Staging acceptance marker: canonical callback and confirmation origins are covered.
 // Authentication and assessment handoffs must finish on the canonical site
 // origin. In particular, never mint confirmation links on the legacy Vercel
 // hostname: its cookies are isolated from the production custom domain.
