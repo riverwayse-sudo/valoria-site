@@ -76,7 +76,7 @@ export default function MarketplaceDirectory({ rows = [], counts = {}, activeTra
   const results = useMemo(() => {
     const q=query.trim().toLowerCase()
     return rows.filter(p => {
-      const caps=(Array.isArray(p.selectedCapabilities) ? p.selectedCapabilities : Array.isArray(p.selected_capabilities) ? p.selected_capabilities : Array.isArray(p.capabilities) ? p.capabilities : Array.isArray(p.tracks) ? p.tracks : [p.track]).map(normalize)
+      const caps=(p.selectedCapabilities || p.selected_capabilities || p.capabilities || p.tracks || [p.track]).map(normalize).filter(Boolean);
       if(selectedTrack !== 'all' && !caps.includes(selectedTrack)) return false
       if(sector && displayText(p.industry) !== sector) return false
       const trackEvidence = selectedTrack === 'all'
