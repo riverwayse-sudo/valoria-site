@@ -119,7 +119,7 @@ jobs:
           echo "PASS: production confirmation GET renders a scanner-safe same-origin POST form without consuming the token."
 
           curl -fsS "$base/" -o /tmp/valoria-production-home.html
-          css_assets="$(grep -oE 'href="/_next/static/css/[^"]+\\.css"' /tmp/valoria-production-home.html | cut -d '"' -f2)"
+          css_assets="$(grep -oE 'href="/_next/static/css/[^"]+\.css"' /tmp/valoria-production-home.html | cut -d '"' -f2)"
           if [[ -z "$css_assets" ]]; then
             echo "Production homepage did not expose compiled CSS assets."
             exit 1
