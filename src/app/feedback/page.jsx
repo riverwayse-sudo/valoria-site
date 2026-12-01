@@ -8,7 +8,7 @@ const GOLD = '#C9A84C'
 const DARK = '#0F0F1A'
 const MID = '#1A1A2E'
 const PARCH = '#F7F4EE'
-const DIM = 'rgba(247,244,238,.5)'
+const DIM = 'rgba(247,244,238,.82)'
 const GLINE2 = 'rgba(201,168,76,.28)'
 
 // useSearchParams() requires a Suspense boundary in the App Router, or the
@@ -69,7 +69,7 @@ function FeedbackForm() {
 
   const labelStyle = {
     fontSize: 11, fontWeight: 700, letterSpacing: '.1em',
-    textTransform: 'uppercase', color: 'rgba(201,168,76,.6)', marginBottom: 8, display: 'block',
+    textTransform: 'uppercase', color: '#E2C97E', marginBottom: 8, display: 'block',
   }
 
   if (status === 'done') {
@@ -93,7 +93,7 @@ function FeedbackForm() {
       <Nav />
       <main style={{ minHeight: '100vh', background: DARK, color: PARCH, fontFamily: 'var(--font,Raleway,sans-serif)', paddingTop: '110px', paddingBottom: 80 }}>
         <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 clamp(20px,4vw,40px)' }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: 'rgba(201,168,76,.6)', letterSpacing: '.14em', marginBottom: 16 }}>WEBINAR FEEDBACK</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: '#E2C97E', letterSpacing: '.14em', marginBottom: 16 }}>WEBINAR FEEDBACK</div>
           <h1 style={{ fontFamily: 'var(--font,Raleway,sans-serif)', fontSize: 'clamp(26px,4vw,34px)', fontWeight: 200, lineHeight: 1.2, marginBottom: 12 }}>
             How was the <em style={{ fontStyle: 'italic', color: GOLD }}>session?</em>
           </h1>
