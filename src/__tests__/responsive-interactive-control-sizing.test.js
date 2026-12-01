@@ -19,6 +19,14 @@ describe('responsive interactive control sizing', () => {
     expect(styles).toContain('min-block-size: 48px')
   })
 
+  test('desktop navigation labels are centred and header CTA meets 48px target', () => {
+    const styles = read('src/app/pages.css')
+    expect(styles).toContain('html body .vi-nav .nav-trigger')
+    expect(styles).toContain('html body .vi-nav .nav-cta')
+    expect(styles).toContain('min-height: 48px !important')
+    expect(styles).toContain('text-align: center !important')
+  })
+
   test('staging browser audit measures navigation and shortlist action targets', () => {
     const audit = read('scripts/staging-browser-audit.mjs')
     expect(audit).toContain('.nav-link')
