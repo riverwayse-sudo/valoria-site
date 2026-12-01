@@ -148,3 +148,13 @@ For every row, add: current status, exact PR/commit, CI run, test name/result, s
 - The embedding page and iframe element remain in the route, layout, navigation, and responsive checks; Valoria-owned controls remain subject to accessibility scans.
 - The `/events` finding was isolated to YouTube player internals; no Valoria-owned accessibility violation was reported in the 41-route production audit.
 - Re-run the full production audit after this correction.
+
+
+### Listing acknowledgement RPC permission repair — 1 December 2026
+
+- Production Supabase logs confirmed profile upsert and visibility update succeeded, but `POST /rpc/sync_professional_listing_status` returned HTTP 403 / PostgreSQL `42501`.
+- Root cause: the `service_role` could execute the public wrapper and private listing-sync function, but lacked `USAGE` on the unexposed `private` schema required to resolve the nested helper call.
+- Applied database migration `20261201172213_grant_service_role_private_schema_usage_for_listing_sync`: grant schema usage only to `service_role`, with explicit execute grant on the listing-sync helper. No anon/authenticated grants and no profile/consent row changes.
+- Verification: `service_role` schema/function privileges now pass; transaction-scoped execution of `public.sync_professional_listing_status` returns `ok: true` for the affected existing profile. Test transaction rolled back.
+- Browser `ERR_INTERNET_DISCONNECTED` / `ERR_NAME_NOT_RESOLVED` was also observed in the user's console; live logs show the same profile's upsert returned HTTP 200 and visibility update returned 204, so the browser connectivity errors were transient and separate from the reproducible 403.
+- Production acceptance: retry the existing profile submission and confirm the RPC returns 200 through the live API; do not create a new account or alter existing consent/profile records.
