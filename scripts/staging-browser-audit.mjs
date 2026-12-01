@@ -184,7 +184,7 @@ try {
           }
         })
         const featureControls = [...document.querySelectorAll(
-          '.tabs a,.controls input,.controls select,.controls button,.filterHelp > summary'
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),select,textarea,.tabs a,.controls button,.filterHelp > summary'
         )].filter(element => element.getClientRects().length > 0).map(element => ({
           label: (element.innerText || element.getAttribute('aria-label') || element.getAttribute('placeholder') || '').trim().slice(0, 80),
           height: Math.round(element.getBoundingClientRect().height),
