@@ -314,6 +314,9 @@ if (!fs.existsSync(finalControlStylesPath)) {
   if (!finalControlStyles.includes('min-block-size: 48px') || !finalControlStyles.includes('min-inline-size: 48px')) {
     violations.push('responsive action controls must retain 48px minimum targets');
   }
+  if (!finalControlStyles.includes('html body input:not([type="checkbox"])') || !finalControlStyles.includes('html body select')) {
+    violations.push('public form fields and selectors must retain 48px minimum targets');
+  }
   const sharedDesignStyles = fs.readFileSync(path.join(root, 'src/styles/design-constitution.css'), 'utf8');
   if (!sharedDesignStyles.includes('min-height:48px;padding-inline:20px')) {
     violations.push('shared mobile button target must remain at least 48px');
