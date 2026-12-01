@@ -19,7 +19,7 @@ The account journey is **create account → complete Taster → confirm email �
 - Generates a one-time signup action link through Supabase Auth Admin at `/auth/v1/admin/generate_link`.
 - Sets `redirect_to` to `https://valoriainstitute.com/auth/callback?pending_taster_id=<completed-Taster-UUID>`.
 - Validates that the generated action link belongs to the configured Supabase project and that its redirect is the canonical Valoria origin.
-- Sends the message directly through the Resend API from the verified sender `Valoria Institute <info@valoriainstitute.com>`.
+- sends the message directly through the Resend API from the verified sender `Valoria Institute <info@valoriainstitute.com>`.
 - Uses an idempotency key to avoid duplicate sends when the same confirmation request is retried.
 
 This critical Taster confirmation path does **not** call Supabase `auth.resend` and does not depend on the production project's SMTP configuration. The Cloudflare site Worker must retain the `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SUPABASE_URL` secrets. They are runtime secrets and must never be committed to the repository.
