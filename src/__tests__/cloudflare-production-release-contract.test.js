@@ -11,6 +11,7 @@ describe('Cloudflare production release contract', () => {
     expect(workflow).toContain('github.event.pull_request.merged == true')
     expect(workflow).toContain("contains(github.event.pull_request.title, '[deploy-production]')")
     expect(workflow).toContain('ref: main')
+    expect(workflow).toContain('runs-on: ubuntu-24.04')
     expect(workflow).not.toMatch(/vercel deploy/i)
     const config = read('wrangler.jsonc')
     expect(config).toContain('"redactQueryString": true')
