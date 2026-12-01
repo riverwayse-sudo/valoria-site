@@ -50,4 +50,11 @@ describe('three-lane capability display contract', () => {
     expect(styles).toMatch(/\.filterHelp > summary\s*\{[^}]*min-height:\s*48px/s)
   })
 
+  test('public form fields and marketplace filters retain a 48px interaction target', () => {
+    const styles = read('src/app/pages.css')
+    expect(styles).toContain('html body input:not([type="checkbox"])')
+    expect(styles).toContain('html body select')
+    expect(styles).toContain('min-block-size: 48px')
+  })
+
 })
