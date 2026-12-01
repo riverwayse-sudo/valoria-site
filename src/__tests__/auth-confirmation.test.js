@@ -73,7 +73,8 @@ describe('scanner-safe Supabase email confirmation', () => {
 
   test('documents the canonical Supabase confirmation template and redirect allowlist', () => {
     const template = fs.readFileSync(path.join(__dirname, '../../docs/supabase-auth-email-template.md'), 'utf8')
-    expect(template).toContain('https://valoriainstitute.com/auth/confirm?token_hash={{ .TokenHash }}')
+    expect(template).toContain('href="https://valoriainstitute.com/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}"')
+    expect(template).toContain('pending_taster_id')
     expect(template).toContain('https://valoriainstitute.com/auth/callback*')
     expect(template).not.toMatch(/href=["']https:\/\/valoria-final\.vercel\.app/i)
   })
