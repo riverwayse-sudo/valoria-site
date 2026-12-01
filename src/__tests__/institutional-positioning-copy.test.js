@@ -69,5 +69,7 @@ describe('institutional positioning and public copy contract', () => {
     expect(privacy).toContain('African Talent Bureau Ltd')
     expect(privacy).toContain('registered in Nigeria')
     expect(terms).toContain('African Talent Bureau Ltd')
+    expect(terms).not.toMatch(/Full listing|Basic listing|35 points|integrity flags|score penalty|uniform responses|rushing through questions/i)
+    expect(terms).toContain('Public visibility requires explicit, recorded consent')
   })
 })

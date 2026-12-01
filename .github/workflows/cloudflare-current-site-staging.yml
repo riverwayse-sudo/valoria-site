@@ -1,37 +1,23 @@
 name: Validate and deploy current-site audit to isolated Cloudflare staging
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "src/**"
-      - "supabase/migrations/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
-      - "wrangler.jsonc"
-      - ".github/workflows/cloudflare-current-site-staging.yml"
-  pull_request:
-    branches:
-      - main
-    types: [opened, synchronize, reopened]
-    paths:
-      - "src/**"
-      - "supabase/migrations/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
-      - "wrangler.jsonc"
-      - ".github/workflows/cloudflare-current-site-staging.yml"
   workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "Type STAGING only when an isolated staging run is explicitly required"
+        required: true
+        default: "NO"
+        type: choice
+        options:
+          - "NO"
+          - "STAGING"
 
 permissions:
   contents: read
 
 jobs:
   deploy-staging:
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'deploy/staging-')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_staging == 'STAGING' }}
     concurrency:
       group: valoria-site-staging-environment
       cancel-in-progress: true
