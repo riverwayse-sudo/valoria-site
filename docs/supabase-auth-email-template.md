@@ -8,7 +8,7 @@ Apply these settings to the production Supabase project for Valoria Institute:
 
 1. Open **Authentication → URL Configuration**.
 2. Set the **Site URL** to `https://valoriainstitute.com`.
-3. Add `https://valoriainstitute.com/auth/callback` to the allowed redirect URLs. If other same-origin auth callbacks are required, keep them on `https://valoriainstitute.com` only.
+3. Add `https://valoriainstitute.com/auth/callback*` to the allowed redirect URLs so the validated `pending_taster_id` query parameter is accepted. If other same-origin auth callbacks are required, keep them on `https://valoriainstitute.com` only.
 4. Remove the legacy `https://valoria-final.vercel.app` and Vercel preview redirects from the production allowlist. Do not add the staging hostname to the production project.
 5. Open **Authentication → Email Templates → Confirm signup** and use the HTML and plain-text template below.
 
