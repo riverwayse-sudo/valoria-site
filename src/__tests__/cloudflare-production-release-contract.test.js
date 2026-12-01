@@ -50,4 +50,14 @@ describe('Cloudflare production release contract', () => {
     expect(terms).not.toMatch(/integrity flags|uniform responses|rushing through questions|score penalty|1 of 58|1 of 9/i)
   })
 
+
+  test('CI and production builds use an ignored runtime env file rather than the repository .env path', () => {
+    const validation = read('.github/workflows/cloudflare-site-worker.yml')
+    const production = read('.github/workflows/cloudflare-site-worker-deploy.yml')
+    expect(validation).toContain("cat > .env.local <<'EOF'")
+    expect(production).toContain("cat > .env.local <<'EOF'")
+    expect(validation).not.toContain("cat > .env <<'EOF'")
+    expect(production).not.toContain("cat > .env <<'EOF'")
+  })
+
 })
