@@ -1105,3 +1105,7 @@
   justify-content: center;
   text-align: center;
 }
+
+
+/* WCAG AA: capability section labels must remain legible on linen cards. */
+.capabilitySelectionLabel{color:#665F55}
