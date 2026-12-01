@@ -75,6 +75,8 @@ describe('scanner-safe Supabase email confirmation', () => {
     const template = fs.readFileSync(path.join(__dirname, '../../docs/supabase-auth-email-template.md'), 'utf8')
     expect(template).toContain('{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}')
     expect(template).toContain('https://valoriainstitute.com/auth/callback*')
+    expect(template).toContain('sends the message directly through the Resend API')
+    expect(template).toContain('does not depend on the production project\'s SMTP configuration')
     expect(template).not.toMatch(/href=["']https:\/\/valoria-final\.vercel\.app/i)
   })
 
