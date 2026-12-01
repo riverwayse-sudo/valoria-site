@@ -17,6 +17,8 @@ describe('responsive interactive control sizing', () => {
     const marketplace = read('src/components/MarketplaceDirectory.module.css')
     expect(marketplace).toMatch(/\.shortlistCta\s*\{[^}]*min-height:\s*48px/s)
     expect(styles).toContain('min-block-size: 48px')
+    expect(styles).toContain('html body .vi-footer a.uf-cta')
+    expect(styles).toContain('min-height: 48px !important')
   })
 
   test('desktop navigation labels are centred and header CTA meets 48px target', () => {
