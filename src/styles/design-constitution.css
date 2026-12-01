@@ -45,7 +45,7 @@ body{overflow-x:clip}
 }
 @media(max-width:640px){
   :where(.btn-gold,.btn-secondary,.btn-tertiary,.btn-ghost,.btn-outline){
-    min-height:46px;padding-inline:20px;
+    min-height:48px;padding-inline:20px;
   }
 }
 @media(prefers-reduced-motion:reduce){
