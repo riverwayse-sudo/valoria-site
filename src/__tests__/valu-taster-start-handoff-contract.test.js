@@ -8,8 +8,10 @@ describe('confirmed-account Taster handoff contract', () => {
       'utf8'
     )
 
-    expect(route).toContain("new URL('/valu/assessment/?journey=account-first', request.url)")
+    expect(route).toContain("const siteOrigin = getValuSiteOrigin(request.url)")
+    expect(route).toContain("new URL('/valu/assessment/?journey=account-first', siteOrigin)")
     expect(route).toContain("new URLSearchParams({ taster_start_code: handoffCode })")
+    expect(route).toContain("getValuSiteOrigin")
     expect(route).toContain("target_stage: 'taster'")
     expect(route).toContain("source: 'confirmed_account_taster_signup'")
   })
