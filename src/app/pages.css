@@ -647,3 +647,13 @@ html body .event-register-button {
     inline-size: 100%;
   }
 }
+
+
+/* Public form fields and selectors share the same 48px interaction baseline. */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+html body select,
+html body textarea {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  max-inline-size: 100%;
+}
