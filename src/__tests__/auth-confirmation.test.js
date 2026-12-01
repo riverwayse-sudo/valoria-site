@@ -70,4 +70,12 @@ describe('scanner-safe Supabase email confirmation', () => {
     expect(route).toContain("'Cache-Control': 'no-store, max-age=0'")
     expect(route).toContain("form-action 'self'")
   })
+
+  test('documents the canonical Supabase confirmation template and redirect allowlist', () => {
+    const template = fs.readFileSync(path.join(__dirname, '../../docs/supabase-auth-email-template.md'), 'utf8')
+    expect(template).toContain('{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}')
+    expect(template).toContain('https://valoriainstitute.com/auth/callback*')
+    expect(template).not.toMatch(/href=["']https:\/\/valoria-final\.vercel\.app/i)
+  })
+
 })
