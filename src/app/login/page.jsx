@@ -244,6 +244,7 @@ export default function LoginPage() {
       const callback = new URL('/auth/callback', window.location.origin)
       const pendingTasterId = localStorage.getItem('pending_taster_id')
       if (pendingTasterId) callback.searchParams.set('pending_taster_id', pendingTasterId)
+      if (returnTo) callback.searchParams.set('returnTo', returnTo)
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email,
