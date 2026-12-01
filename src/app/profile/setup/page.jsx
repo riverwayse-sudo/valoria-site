@@ -46,7 +46,7 @@ const EMPTY_FORM = {
 // from the current form so track changes (candidate/speaker/facilitator)
 // immediately reshape which screens exist — e.g. a pure candidate never
 // sees the speaker fee-range or past-events screens at all.
-function buildScreens(form, showTrackScreens, allowAddTrack) {
+function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = []) {
   const isCandidate   = form.active_tracks.includes('candidate')
   const isSpeaker     = form.active_tracks.includes('speaker')
   const isFacilitator = form.active_tracks.includes('facilitator')
@@ -63,14 +63,13 @@ function buildScreens(form, showTrackScreens, allowAddTrack) {
   // asked before name/headline/etc. Title is explicit about "currently"
   // since a bare "which industry do you know best" reads as ambiguous next
   // to the preferred-industry question right after it.
-  s.push({ key:'industry', kind:'industry-pair', section:'Profile', title:'Which industry are you in?', options:INDUSTRIES, required:true })
-  s.push({ key:'display_name', kind:'text', section:'Profile', title:'What should we call you?', sub:'Your professional profile is listed publicly once public-display consent is recorded and the listing requirements are met.', placeholder:'Your full professional name', required:true })
-  s.push({ key:'username', kind:'text', section:'Profile', title:'Choose a username.', sub:'This is how you\u2019ll be identified on Valoria. Letters, numbers, dots, underscores or hyphens — no spaces.', placeholder:'e.g. chioma_adeyemi', required:true, validator:'username' })
+  s.push({ key:'industry', kind:'industry-pair', section:'Profile', title:prefilledFields.includes('industry') ? 'Which industry would you like to move into?' : 'Which industry are you in?', options:INDUSTRIES, required:true, showCurrentIndustry:!prefilledFields.includes('industry'), showPreferredIndustry:!prefilledFields.includes('preferred_industry') })
+  if (!prefilledFields.includes('display_name')) s.push({ key:'display_name', kind:'text', section:'Profile', title:'What should we call you?', sub:'Your professional profile is listed publicly once public-display consent is recorded and the listing requirements are met.', placeholder:'Your full professional name', required:true })
   s.push({ key:'phone', kind:'text', section:'Profile', inputType:'tel', title:'What\u2019s your phone number?', sub:'Kept private — only shared once Valoria facilitates an introduction.', placeholder:'+234 801 234 5678', required:true, validator:'phone' })
-  s.push({ key:'current_job_title', kind:'text', section:'Profile', title:'What\u2019s your current job title?', sub:'Your actual title — this stays factual and separate from your headline below.', placeholder:'e.g. Senior Product Manager', required:true })
+  if (!prefilledFields.includes('current_job_title')) s.push({ key:'current_job_title', kind:'text', section:'Profile', title:'What\u2019s your current job title?', sub:'Your actual title — this stays factual and separate from your headline below.', placeholder:'e.g. Senior Product Manager', required:true })
   s.push({ key:'headline', kind:'text', section:'Profile', title:'Sum up what you do in one line.', sub:'This is the first thing people see on your profile.', placeholder: isSpeaker ? 'e.g. Executive Coach & Leadership Speaker' : 'e.g. Head of Strategy — Fintech & Payments', maxLength:100, required:true })
-  s.push({ key:'location', kind:'field-pair', section:'Profile', title:'Where are you based, and for how long have you worked?', fields:[
-    { key:'location', placeholder:'City, country', validator:'place' },
+  s.push({ key:'location', kind:'field-pair', section:'Profile', title:prefilledFields.includes('location') ? 'How long have you worked?' : 'Where are you based, and for how long have you worked?', fields:[
+    ...(!prefilledFields.includes('location') ? [{ key:'location', placeholder:'City, country', validator:'place' }] : []),
     { key:'years_experience', placeholder:'Years of experience', inputType:'number', validator:'number' },
   ], required:true })
   s.push({ key:'bio', kind:'textarea', section:'Profile', title:'Write a short bio.', sub:'First person, 3–4 sentences. What you do, who you serve, what makes you distinct.', placeholder:'I\u2019m a fintech growth strategist with 12 years of experience...', maxLength:600, required:true })
@@ -166,6 +165,7 @@ function ProfileSetupForm() {
   const hadExistingTracksRef = useRef(false)
 
   const [form, setForm] = useState(EMPTY_FORM)
+  const [prefilledFields, setPrefilledFields] = useState([])
   const [consentRecorded, setConsentRecorded] = useState(false)
 
   const isCandidate   = form.active_tracks.includes('candidate')
@@ -177,7 +177,7 @@ function ProfileSetupForm() {
   // profiles skip straight past those two screens — their tracks stay
   // exactly as they were unless they explicitly hit "Change your paths".
   const showTrackScreens = !hadExistingTracksRef.current || editingTracks
-  const screens = useMemo(() => buildScreens(form, showTrackScreens, editingTracks), [form.active_tracks, form.display_name, isSpeaker, isFacilitator, showTrackScreens, editingTracks])
+  const screens = useMemo(() => buildScreens(form, showTrackScreens, editingTracks, prefilledFields), [form.active_tracks, form.display_name, isSpeaker, isFacilitator, showTrackScreens, editingTracks, prefilledFields])
   const screen = screens[Math.min(screenIndex, screens.length - 1)]
   const progress = Math.round((screenIndex / Math.max(1, screens.length - 1)) * 100)
   const sectionNames = [...new Set(screens.map(s => s.section).filter(Boolean))].filter(s => s !== 'Review')
@@ -232,6 +232,14 @@ function ProfileSetupForm() {
 
       if (existing) {
         hadExistingTracksRef.current = (existing.active_tracks || []).length > 0
+        // Skip essentials already collected and saved by progressive onboarding.
+        setPrefilledFields([
+          ...(existing.display_name ? ['display_name'] : []),
+          ...(existing.current_job_title ? ['current_job_title'] : []),
+          ...(existing.location ? ['location'] : []),
+          ...(existing.industry ? ['industry'] : []),
+          ...(existing.preferred_industries?.length ? ['preferred_industry'] : []),
+        ])
         setForm(f => ({
           ...f, ...existing,
           // The DB column is experience_years, not years_experience — the
@@ -910,19 +918,19 @@ function ScreenBody(props) {
       return (
         <div>
           <Title>{screen.title}</Title>
-          <Sub>Pick the closest fit to your current role — this powers marketplace search.</Sub>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginBottom:'28px' }}>
-            {screen.options.map(o => (
-              <Chip key={o} label={o} on={current === o} onClick={() => set('industry', o)} color={GOLD} />
-            ))}
-          </div>
-          <Sub>Which industry would you like to move into?</Sub>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginBottom:'8px' }}>
-            {screen.options.map(o => (
-              <Chip key={o} label={o} on={preferred === o} onClick={() => set('preferred_industry', o)} color="GOLD" />
-            ))}
-          </div>
-          <ContinueBar onNext={goNext} nextDisabled={!current || !preferred} saving={saving} />
+          {screen.showCurrentIndustry && <>
+            <Sub>Pick the closest fit to your current role — this powers marketplace search.</Sub>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginBottom:'28px' }}>
+              {screen.options.map(o => <Chip key={o} label={o} on={current === o} onClick={() => set('industry', o)} color={GOLD} />)}
+            </div>
+          </>}
+          {screen.showPreferredIndustry && <>
+            <Sub>Which industry would you like to move into?</Sub>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:'8px', marginBottom:'8px' }}>
+              {screen.options.map(o => <Chip key={o} label={o} on={preferred === o} onClick={() => set('preferred_industry', o)} color="GOLD" />)}
+            </div>
+          </>}
+          <ContinueBar onNext={goNext} nextDisabled={(screen.showCurrentIndustry && !current) || (screen.showPreferredIndustry && !preferred)} saving={saving} />
         </div>
       )
     }
