@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const root = path.resolve('src/app');
-const base = process.env.STAGING_SITE_URL || 'https://staging.valoriainstitute.com';
-const assessmentBase = process.env.STAGING_ASSESSMENT_URL || 'https://assessment-staging.valoriainstitute.com';
+const base = process.env.PRODUCTION_SITE_URL;
+if (!base) throw new Error('Set PRODUCTION_SITE_URL to the canonical Cloudflare production origin. This audit never targets staging.');
+const assessmentBase = base;
 const viewports = [
   { name: 'desktop', width: 1440, height: 960 },
   { name: 'tablet', width: 768, height: 1024 },
@@ -36,6 +38,7 @@ const routes = [...new Map(pageFiles.map((file) => routeFromPage(file)).filter(B
 if (routes.length < 30) throw new Error('Route inventory unexpectedly small: ' + routes.length);
 
 const report = {
+  environment: 'Cloudflare production read-only',
   generatedAt: new Date().toISOString(),
   base,
   assessmentBase,
@@ -45,7 +48,7 @@ const report = {
   results,
   failures,
 };
-await fsp.mkdir('artifacts/design-route-audit', { recursive: true });
+await fsp.mkdir('artifacts/production-uiux-audit', { recursive: true });
 const browser = await chromium.launch({ headless: true });
 
 try {
@@ -77,14 +80,27 @@ try {
         await page.evaluate(async () => {
           if (document.fonts?.ready) await document.fonts.ready;
         });
-        metrics = await page.evaluate(() => ({
-          viewportWidth: window.innerWidth,
-          documentWidth: document.documentElement.scrollWidth,
-          bodyTextLength: (document.body?.innerText || '').trim().length,
-          fontFamily: getComputedStyle(document.body).fontFamily,
-          mainLandmarks: document.querySelectorAll('main,[role="main"]').length,
-          h1Count: document.querySelectorAll('h1').length,
-        }));
+        metrics = await page.evaluate(() => {
+          const visible = element => element.getClientRects().length > 0;
+          const actionButtons = [...document.querySelectorAll(
+            'button:not(.valu-option),input[type="button"],input[type="submit"],input[type="reset"],a.btn,a[role="button"],.btn-gold,.btn-primary,.btn-secondary,.btn-ghost,.vi-assessment-btn'
+          )].filter(visible).map(element => ({
+            label: (element.innerText || element.value || element.getAttribute('aria-label') || '').trim().slice(0, 80),
+            textAlign: getComputedStyle(element).textAlign,
+          }));
+          const answerOptions = [...document.querySelectorAll('.valu-assessment-page .valu-option')]
+            .filter(visible).map(element => getComputedStyle(element).textAlign);
+          return {
+            viewportWidth: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyTextLength: (document.body?.innerText || '').trim().length,
+            fontFamily: getComputedStyle(document.body).fontFamily,
+            mainLandmarks: document.querySelectorAll('main,[role="main"]').length,
+            h1Count: document.querySelectorAll('h1').length,
+            actionButtons,
+            answerOptions,
+          };
+        });
       } catch (error) {
         navigationError = error.message;
       }
@@ -97,19 +113,29 @@ try {
       const overflow = metrics && metrics.documentWidth > metrics.viewportWidth + 2;
       const blank = metrics && metrics.bodyTextLength === 0;
       const badFont = metrics && !/Raleway/i.test(metrics.fontFamily);
+      const misalignedButtons = metrics && metrics.actionButtons.some(control => control.textAlign !== 'center');
+      const misalignedOptions = metrics && metrics.answerOptions.some(alignment => alignment !== 'left');
       const missingMain = metrics && metrics.mainLandmarks !== 1;
       const missingH1 = metrics && metrics.h1Count !== 1;
       const routeFailures = [
         ...(badStatus ? ['HTTP ' + status] : []),
-        ...(hostMismatch ? ['redirect escaped staging origin: ' + finalUrl] : []),
+        ...(hostMismatch ? ['redirect escaped canonical production origin: ' + finalUrl] : []),
         ...(navigationError ? [navigationError] : []),
         ...(overflow ? ['horizontal overflow ' + metrics.documentWidth + 'px > ' + metrics.viewportWidth + 'px'] : []),
         ...(blank ? ['blank rendered document'] : []),
         ...(badFont ? ['unexpected body typeface: ' + metrics.fontFamily] : []),
         ...(missingMain ? ['expected exactly one main landmark; found ' + metrics.mainLandmarks] : []),
         ...(missingH1 ? ['expected exactly one H1; found ' + metrics.h1Count] : []),
+        ...(misalignedButtons ? ['one or more action button labels are not centred'] : []),
+        ...(misalignedOptions ? ['assessment answer options must remain left-aligned'] : []),
         ...pageErrors,
       ];
+      let violations = [];
+      if (viewport.name === 'desktop' && !navigationError && status && status < 400) {
+        const accessibility = await new AxeBuilder({ page }).analyze();
+        violations = accessibility.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.length }));
+        if (violations.length) routeFailures.push('accessibility violations: ' + JSON.stringify(violations));
+      }
       const result = {
         route: route.path,
         dynamic: route.dynamic,
@@ -117,6 +143,7 @@ try {
         status,
         finalUrl,
         metrics,
+        violations,
         errors: routeFailures,
       };
       results.push(result);
@@ -127,7 +154,7 @@ try {
   }
 
   if (process.env.AUDIT_ASSESSMENT === '1') {
-    for (const viewport of [viewports[0], viewports[2]]) {
+    for (const viewport of viewports) {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
       const page = await context.newPage();
       const pageErrors = [];
@@ -141,13 +168,22 @@ try {
         status = response?.status() ?? null;
         finalUrl = page.url();
         await page.waitForTimeout(1500);
-        metrics = await page.evaluate(() => ({
-          viewportWidth: window.innerWidth,
-          documentWidth: document.documentElement.scrollWidth,
-          bodyTextLength: (document.body?.innerText || '').trim().length,
-          fontFamily: getComputedStyle(document.body).fontFamily,
-          rootExists: Boolean(document.querySelector('#root')),
-        }));
+        metrics = await page.evaluate(() => {
+          const visible = element => element.getClientRects().length > 0;
+          const actionButtons = [...document.querySelectorAll(
+            '.valu-assessment-page button:not(.valu-option),.valu-assessment-page [role="button"]:not(.valu-option),.valu-assessment-page a[role="button"]'
+          )].filter(visible).map(element => ({ label: (element.innerText || '').trim(), textAlign: getComputedStyle(element).textAlign }));
+          const answerOptions = [...document.querySelectorAll('.valu-assessment-page .valu-option')].filter(visible).map(element => getComputedStyle(element).textAlign);
+          return {
+            viewportWidth: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyTextLength: (document.body?.innerText || '').trim().length,
+            fontFamily: getComputedStyle(document.body).fontFamily,
+            rootExists: Boolean(document.querySelector('#root')),
+            actionButtons,
+            answerOptions,
+          };
+        });
       } catch (error) {
         navigationError = error.message;
       }
@@ -156,14 +192,20 @@ try {
       const assessmentHostMismatch = assessmentHost !== new URL(assessmentBase).hostname;
       const errors = [
         ...(status == null || status >= 400 ? ['HTTP ' + status] : []),
-        ...(assessmentHostMismatch ? ['assessment route escaped staging origin: ' + finalUrl] : []),
+        ...(assessmentHostMismatch ? ['assessment route escaped canonical production origin: ' + finalUrl] : []),
+        ...(metrics && metrics.actionButtons.length === 0 ? ['no visible assessment action button was found'] : []),
+        ...(metrics && metrics.actionButtons.some(control => control.textAlign !== 'center') ? ['assessment action button labels are not centred'] : []),
+        ...(metrics && metrics.answerOptions.some(alignment => alignment !== 'left') ? ['assessment answer options must remain left-aligned'] : []),
         ...(navigationError ? [navigationError] : []),
         ...(metrics && metrics.documentWidth > metrics.viewportWidth + 2 ? ['assessment horizontal overflow'] : []),
         ...(metrics && metrics.bodyTextLength === 0 ? ['assessment rendered blank'] : []),
         ...(metrics && !/Raleway/i.test(metrics.fontFamily) ? ['assessment typeface mismatch: ' + metrics.fontFamily] : []),
         ...pageErrors,
       ];
-      const result = { route: '/valu/assessment/', viewport: viewport.name, status, finalUrl, metrics, errors };
+      const accessibility = await new AxeBuilder({ page }).analyze();
+      const violations = accessibility.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.length }));
+      if (violations.length) errors.push('accessibility violations: ' + JSON.stringify(violations));
+      const result = { route: '/valu/assessment/', viewport: viewport.name, status, finalUrl, metrics, violations, errors };
       results.push(result);
       if (errors.length) failures.push(result);
       await context.close();
@@ -173,7 +215,7 @@ try {
   await browser.close();
 }
 
-await fsp.writeFile('artifacts/design-route-audit/report.json', JSON.stringify(report, null, 2));
+await fsp.writeFile('artifacts/production-uiux-audit/report.json', JSON.stringify(report, null, 2));
 console.log('Design route audit: ' + routes.length + ' site routes x ' + viewports.length + ' viewports.');
 if (failures.length) {
   console.error('Design route audit FAILED: ' + failures.length + ' failing route/viewport checks.');
