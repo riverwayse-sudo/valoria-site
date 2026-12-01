@@ -37,6 +37,7 @@ export default function ValuRegisterPage() {
   const [checkingSession, setCheckingSession] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [accountExists, setAccountExists] = useState(false)
   const [notice, setNotice] = useState('')
 
   const passwordCheck = useMemo(
@@ -119,6 +120,7 @@ export default function ValuRegisterPage() {
     if (!valid || loading) return
     setLoading(true)
     setError('')
+    setAccountExists(false)
     setNotice('')
     try {
       const passwordCheck = hasSession ? { valid: true, errors: [] } : validatePassword(form.password)
@@ -162,6 +164,10 @@ export default function ValuRegisterPage() {
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok || !result.url) {
+        if (response.status === 409 && result.code === 'ACCOUNT_ALREADY_EXISTS') {
+          setAccountExists(true)
+          throw new Error(result.error || 'This email is already registered. Sign in to continue, and request a fresh confirmation link if needed.')
+        }
         throw new Error(result.error || 'Your Valoria account could not be securely prepared.')
       }
       window.location.replace(result.url)
@@ -219,6 +225,7 @@ export default function ValuRegisterPage() {
           <span>I would also like to receive relevant Valoria updates and opportunities by email. This is optional.</span>
         </label>
         {error && <p role="alert" style={styles.error}>{error}</p>}
+        {accountExists && <Link href={`/login?email=${encodeURIComponent(form.email.trim().toLowerCase())}&returnTo=%2Fvalu%2Fregister%2F%3Fjourney%3Dvalu_taster`} style={styles.inlineLink}>CONTINUE TO SIGN IN AND ACCOUNT RECOVERY →</Link>}
         {notice && <p role="status" style={styles.notice}>{notice}</p>}
         <button type="submit" disabled={!valid || loading} style={{ ...styles.primary, opacity: !valid || loading ? .55 : 1 }}>{loading ? 'SAVING…' : hasSession ? 'SAVE DETAILS & BEGIN TASTER →' : 'CREATE ACCOUNT & BEGIN TASTER →'}</button>
       </form>
