@@ -43,4 +43,11 @@ describe('three-lane capability display contract', () => {
     expect(styles).toContain('grid-template-columns: 36px minmax(0, 1fr) 40px')
     expect(styles).toContain('font-size: 6.5px')
   })
+  test('marketplace filter and role tabs use accessible 48px controls', () => {
+    const styles = read('src/components/MarketplaceDirectory.module.css')
+    expect(styles).toMatch(/\.tabs a\s*\{[^}]*min-height:\s*48px/s)
+    expect(styles).toMatch(/\.controls input,[\s\S]*?min-height:\s*48px/)
+    expect(styles).toMatch(/\.filterHelp > summary\s*\{[^}]*min-height:\s*48px/s)
+  })
+
 })
