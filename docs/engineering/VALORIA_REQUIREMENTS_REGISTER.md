@@ -123,3 +123,11 @@ For every row, add: current status, exact PR/commit, CI run, test name/result, s
 - Updated the read-only audit to retain actionable axe node selectors/markup for any remaining accessibility findings.
 - Validation before production release: 54 Jest suites / 452 tests passed; production build passed; Cloudflare Worker bundle validation passed; production smoke test passed; secret scan and environment parity passed.
 - Remaining acceptance: rerun the full production browser audit after deployment, inspect any remaining contrast findings, and complete the real account confirmation-link → session restoration → saved Taster → dashboard journey with an existing unconfirmed account. Do not infer email delivery or end-to-end authentication success from build/smoke tests.
+
+### Cloudflare production release — targeted contrast and navigation corrections
+
+- Release trigger: `[deploy-production]` commit marker.
+- Source commit: `3018d14235b409e8490370ee15faa185e2c0d553`.
+- CI: site quality gates, Valoria quality gate (including production smoke), Cloudflare Worker bundle validation, and Valoria CI (unit tests, environment parity, secret scan, production build) all passed on 1 December 2026.
+- Deploy target: Cloudflare production Worker `valoria-institute-site`; Vercel is not an authorised Valoria production target.
+- Post-deploy acceptance remains mandatory: repeat the 41-route / 3-viewport browser audit and verify the existing-account email confirmation journey.
