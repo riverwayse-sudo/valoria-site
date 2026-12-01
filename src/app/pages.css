@@ -663,3 +663,25 @@ html body textarea {
   min-block-size: 48px;
   max-inline-size: 100%;
 }
+
+
+/* Desktop navigation controls: centre labels within the complete hit area. */
+html body .vi-nav .nav-link,
+html body .vi-nav .nav-trigger,
+html body .vi-nav .nav-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* The header conversion action is a primary control, not a compact text link. */
+html body .vi-nav .nav-cta,
+html body .nav-mobile .m-cta {
+  box-sizing: border-box !important;
+  min-height: 48px !important;
+  min-block-size: 48px !important;
+  padding-block: 12px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+}
