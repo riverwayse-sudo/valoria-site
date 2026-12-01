@@ -617,4 +617,15 @@ describe('VALUI marketplace lifecycle contract', () => {
     expect(setup).not.toContain('name="profile-visibility"')
   })
 
+
+  test('consent manager gates optional analytics and exposes accessible preference controls', () => {
+    const consent = read('src/components/ConsentManager.jsx')
+    expect(consent).toContain('localStorage')
+    expect(consent).toContain('analytics')
+    expect(consent).toContain('marketing')
+    expect(consent).toContain('valoria:open-cookie-preferences')
+    expect(consent).toContain('aria-modal="true"')
+    expect(consent).toContain('prefers-reduced-motion')
+  })
+
 })
