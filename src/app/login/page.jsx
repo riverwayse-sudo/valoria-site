@@ -84,8 +84,21 @@ export default function LoginPage() {
       const { data: { session } } = await supabase.auth.getSession()
 
       // Complete a professional VALU Index Taster handoff that was paused for email confirmation.
-      const pendingTasterId = localStorage.getItem('pending_taster_id')
       const accountMetadata = user?.user_metadata || {}
+      const loginParams = new URLSearchParams(window.location.search)
+      const explicitPendingTasterId = loginParams.get('pending_taster_id')
+      const storedPendingTasterId = localStorage.getItem('pending_taster_id')
+      // For account-first professional journeys, a browser-local ID is not
+      // proof that a Taster was completed. Only an ID explicitly carried by
+      // the verified continuation URL may enter the legacy linking path.
+      const pendingTasterId = explicitPendingTasterId || (
+        accountMetadata.valu_taster_signup === true ? null : storedPendingTasterId
+      )
+      if (accountMetadata.valu_taster_signup === true && storedPendingTasterId && !explicitPendingTasterId) {
+        localStorage.removeItem('pending_taster_id')
+        localStorage.removeItem('pending_taster_name')
+        localStorage.removeItem('pending_taster_role')
+      }
 
       // Existing professional accounts enter the same Taster-first journey.
       // Only an explicitly saved Taster ID may use the legacy snapshot-link path.
