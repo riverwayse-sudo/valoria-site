@@ -232,8 +232,11 @@ describe("Secret scanning — no credentials in source files", () => {
 
   test(".env file is not committed to valoria-site (or skip)", () => {
     if (!repoExists(SITE_ROOT)) return;
-    const envPath = path.join(SITE_ROOT, ".env");
-    expect(fs.existsSync(envPath)).toBe(false);
+    const tracked = execFileSync("git", ["ls-files", "--", ".env"], {
+      cwd: SITE_ROOT,
+      encoding: "utf8",
+    }).trim();
+    expect(tracked).toBe("");
   });
 });
 
