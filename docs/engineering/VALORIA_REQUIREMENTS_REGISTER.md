@@ -131,3 +131,12 @@ For every row, add: current status, exact PR/commit, CI run, test name/result, s
 - CI: site quality gates, Valoria quality gate (including production smoke), Cloudflare Worker bundle validation, and Valoria CI (unit tests, environment parity, secret scan, production build) all passed on 1 December 2026.
 - Deploy target: Cloudflare production Worker `valoria-institute-site`; Vercel is not an authorised Valoria production target.
 - Post-deploy acceptance remains mandatory: repeat the 41-route / 3-viewport browser audit and verify the existing-account email confirmation journey.
+
+### Profile setup friction correction — 1 December 2026
+
+- Reuse the current role and headline already captured by progressive onboarding; do not ask participants to re-enter them in the full profile wizard.
+- Make location and years of experience optional and skippable.
+- Make certifications and LinkedIn / personal website or portfolio optional.
+- Optional-step skip controls must save the remaining draft before advancing.
+- Regression coverage: `src/__tests__/profile-setup-friction.test.js`.
+- Production target: Cloudflare Worker `valoria-institute-site`; release only after CI, production build and Worker bundle validation pass.
