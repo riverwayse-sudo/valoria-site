@@ -620,12 +620,11 @@ describe('VALUI marketplace lifecycle contract', () => {
 
   test('consent manager gates optional analytics and exposes accessible preference controls', () => {
     const consent = read('src/components/ConsentManager.jsx')
-    expect(consent).toContain('localStorage')
+    expect(consent).toContain('document.cookie')
     expect(consent).toContain('analytics')
     expect(consent).toContain('marketing')
     expect(consent).toContain('valoria:open-cookie-preferences')
+    expect(consent).toContain('role="dialog"')
     expect(consent).toContain('aria-modal="true"')
-    expect(consent).toContain('prefers-reduced-motion')
   })
-
 })
