@@ -29,4 +29,21 @@ describe('responsive interactive control sizing', () => {
     const styles = read('src/styles/design-constitution.css')
     expect(styles).toContain('min-height:48px;padding-inline:20px')
   })
+
+  test('production browser audit covers laptop, tablet and narrow mobile widths', () => {
+    const audit = read('scripts/design-route-audit.mjs')
+    expect(audit).toContain("{ name: 'laptop', width: 1366")
+    expect(audit).toContain("{ name: 'compact-laptop', width: 1280")
+    expect(audit).toContain("{ name: 'tablet', width: 768")
+    expect(audit).toContain("{ name: 'mobile', width: 390")
+    expect(audit).toContain("{ name: 'small-mobile', width: 360")
+  })
+
+  test('production browser audit measures control dimensions and isolates third-party frames', () => {
+    const audit = read('scripts/design-route-audit.mjs')
+    expect(audit).toContain('interactive controls below 48px minimum height')
+    expect(audit).toContain('interactive control content is clipped')
+    expect(audit).toContain('frame.remove()')
+    expect(audit).toContain('excludedThirdPartyFrames')
+  })
 })
