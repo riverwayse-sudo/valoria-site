@@ -1,4 +1,5 @@
 "use strict";
+// Production release gate: link-based email confirmation across Valoria account flows.
 
 const fs = require("fs");
 const path = require("path");
