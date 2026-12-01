@@ -67,11 +67,11 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   if (!prefilledFields.includes('display_name')) s.push({ key:'display_name', kind:'text', section:'Profile', title:'What should we call you?', sub:'Your professional profile is listed publicly once public-display consent is recorded and the listing requirements are met.', placeholder:'Your full professional name', required:true })
   s.push({ key:'phone', kind:'text', section:'Profile', inputType:'tel', title:'What\u2019s your phone number?', sub:'Kept private — only shared once Valoria facilitates an introduction.', placeholder:'+234 801 234 5678', required:true, validator:'phone' })
   if (!prefilledFields.includes('current_job_title')) s.push({ key:'current_job_title', kind:'text', section:'Profile', title:'What\u2019s your current job title?', sub:'Your actual title — this stays factual and separate from your headline below.', placeholder:'e.g. Senior Product Manager', required:true })
-  s.push({ key:'headline', kind:'text', section:'Profile', title:'Sum up what you do in one line.', sub:'This is the first thing people see on your profile.', placeholder: isSpeaker ? 'e.g. Executive Coach & Leadership Speaker' : 'e.g. Head of Strategy — Fintech & Payments', maxLength:100, required:true })
+  if (!prefilledFields.includes('headline')) s.push({ key:'headline', kind:'text', section:'Profile', title:'Sum up what you do in one line.', sub:'This is the first thing people see on your profile.', placeholder: isSpeaker ? 'e.g. Executive Coach & Leadership Speaker' : 'e.g. Head of Strategy — Fintech & Payments', maxLength:100, required:true })
   s.push({ key:'location', kind:'field-pair', section:'Profile', title:prefilledFields.includes('location') ? 'How long have you worked?' : 'Where are you based, and for how long have you worked?', fields:[
     ...(!prefilledFields.includes('location') ? [{ key:'location', placeholder:'City, country', validator:'place' }] : []),
     { key:'years_experience', placeholder:'Years of experience', inputType:'number', validator:'number' },
-  ], required:true })
+  ], required:false })
   s.push({ key:'bio', kind:'textarea', section:'Profile', title:'Write a short bio.', sub:'First person, 3–4 sentences. What you do, who you serve, what makes you distinct.', placeholder:'I\u2019m a fintech growth strategist with 12 years of experience...', maxLength:600, required:true })
   s.push({ key:'languages', kind:'multi-chip', section:'Profile', title:'Which languages do you speak?', sub:'Select all that apply.', options:LANGUAGES, required:true })
   // Public display is the default listing path. The participant confirms
@@ -89,7 +89,7 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   if (isFacilitator) s.push({ key:'programme_types', kind:'multi-chip', section:'Expertise', title:'What programme types do you run?', sub:'Select all that apply.', options:PROGRAMME_TYPES, required:true, color:'GOLD' })
   if (isFacilitator) s.push({ key:'past_clients', kind:'list', section:'Expertise', title:'Any past clients or programmes?', sub:'Up to 3.', fields:[{ key:'name', placeholder:'Organisation' }, { key:'programme', placeholder:'Programme delivered' }], max:3, addLabel:'+ Add client', required:true })
   if (isCandidate) s.push({ key:'work_history', kind:'list', section:'Expertise', title:'Add your work history.', sub:'Up to 3 roles. Helps people understand your track record.', fields:[{ key:'title', placeholder:'Job title' }, { key:'org', placeholder:'Organisation' }, { key:'duration', type:'select', options:WORK_DURATIONS, placeholder:'Duration' }], max:3, addLabel:'+ Add role', required:true })
-  if (isCandidate) s.push({ key:'certifications', kind:'text', section:'Expertise', title:'Any certifications or credentials?', sub:'Comma separated.', placeholder:'PMP, Google Analytics, HubSpot Marketing', required:true })
+  if (isCandidate) s.push({ key:'certifications', kind:'text', section:'Expertise', title:'Any certifications or credentials?', sub:'Optional. Add credentials that strengthen your profile.', placeholder:'PMP, Google Analytics, HubSpot Marketing', required:false })
 
   s.push({ key:'photo_url', kind:'photo', section:'Media', title:'Add a profile photo.', sub:'Optional. Valoria uses a professional default avatar until you choose to upload a photo.', required:false })
   s.push({ key:'cv_url', kind:'cv', section:'Media', title:'Upload your CV.', sub:'PDF or Word. We use this to auto-summarise your background on your profile.', required:true })
@@ -102,7 +102,7 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   s.push({ key:'linkedin_url', kind:'field-pair', section:'Media', title:'LinkedIn, and a personal site or portfolio?', fields:[
     { key:'linkedin_url', placeholder:'https://linkedin.com/in/yourname', inputType:'url', validator:'linkedin' },
     { key:'website_url', placeholder:'https://yourwebsite.com', inputType:'url', validator:'url' },
-  ], required:true })
+  ], required:false })
 
   if (isCandidate) s.push({ key:'notice_period', kind:'select', section:'Terms', title:'How quickly could you start a new role?', sub:'This helps match you to relevant opportunities.', options:NOTICE_PERIODS, required:true })
   if (isCandidate) s.push({ key:'salary_expectation', kind:'currency-range', section:'Terms', title:'What\u2019s your salary expectation?', sub:'Helps match you to relevant opportunities. Pick your currency.', period:'year', required:true })
@@ -236,6 +236,7 @@ function ProfileSetupForm() {
         setPrefilledFields([
           ...(existing.display_name ? ['display_name'] : []),
           ...(existing.current_job_title ? ['current_job_title'] : []),
+          ...(existing.headline ? ['headline'] : []),
           ...(existing.location ? ['location'] : []),
           ...(existing.industry ? ['industry'] : []),
           ...(existing.preferred_industries?.length ? ['preferred_industry'] : []),
@@ -488,6 +489,26 @@ function ProfileSetupForm() {
     setTransitioning(false)
   }
 
+  async function skipCurrent() {
+    if (!screen || screen.required || transitioning) return
+    const nextForm = { ...form }
+    if (screen.kind === 'field-pair') {
+      screen.fields.forEach(field => { nextForm[field.key] = '' })
+    } else if (screen.kind === 'multi-chip' || screen.kind === 'link-list' || screen.kind === 'list') {
+      nextForm[screen.key] = []
+    } else {
+      nextForm[screen.key] = ''
+    }
+    setSaveError('')
+    setTransitioning(true)
+    const saved = await saveProgress(nextForm)
+    if (saved) {
+      setForm(nextForm)
+      setScreenIndex(i => Math.min(i + 1, screens.length - 1))
+    }
+    setTransitioning(false)
+  }
+
   function goBack() {
     if (screenIndex === 0) return
     setScreenIndex(i => Math.max(i - 1, 0))
@@ -688,7 +709,7 @@ function ProfileSetupForm() {
           <div style={{ minWidth:0 }}>
             <ScreenBody
           screen={screen} form={form} set={set} toggleArr={toggleArr} updateListItem={updateListItem}
-          selectAndAdvance={selectAndAdvance} goNext={goNext} saving={saving} saveError={saveError}
+          selectAndAdvance={selectAndAdvance} goNext={goNext} skipCurrent={skipCurrent} saving={saving} saveError={saveError}
           photoUploading={photoUploading} photoError={photoError} fileRef={fileRef} uploadPhoto={uploadPhoto}
           cvUploading={cvUploading} cvError={cvError} cvFileRef={cvFileRef} uploadCV={uploadCV} downloadExistingCV={downloadExistingCV}
           isCandidate={isCandidate} isSpeaker={isSpeaker} isFacilitator={isFacilitator}
@@ -762,7 +783,7 @@ function VerifiedVideoInput({ url, onChange, onRemove, placeholder, removable, f
 }
 
 function ScreenBody(props) {
-  const { screen, form, set, toggleArr, updateListItem, selectAndAdvance, goNext, saving,
+  const { screen, form, set, toggleArr, updateListItem, selectAndAdvance, goNext, skipCurrent, saving,
           photoUploading, photoError, fileRef, uploadPhoto,
           cvUploading, cvError, cvFileRef, uploadCV, downloadExistingCV,
           isSpeaker, tags, videoLinks, handleFinish, consentRecorded, onChangeTracks } = props
@@ -803,7 +824,7 @@ function ScreenBody(props) {
               )
             })}
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={selected.length === 0} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={selected.length === 0} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -837,7 +858,7 @@ function ScreenBody(props) {
               )
             })}
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={!allValid} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={!allValid} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -860,7 +881,7 @@ function ScreenBody(props) {
           />
           {showError && <ErrorText>{validatorError(screen.validator)}</ErrorText>}
           {screen.maxLength && <CharCount val={val} max={screen.maxLength} />}
-          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -877,7 +898,7 @@ function ScreenBody(props) {
             value={val || ''} placeholder={screen.placeholder} onChange={e => set(screen.key, e.target.value)}
           />
           {screen.maxLength && <CharCount val={val} max={screen.maxLength} />}
-          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -896,7 +917,7 @@ function ScreenBody(props) {
                 : <option key={o.value} value={o.value}>{o.label}</option>
             ))}
           </select>
-          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={!isValid} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -907,7 +928,7 @@ function ScreenBody(props) {
           <Title>{screen.title}</Title>
           {screen.sub && <Sub>{screen.sub}</Sub>}
           <CurrencyRangeInput value={val} onChange={v => set(screen.key, v)} periodLabel={screen.period} />
-          <ContinueBar onNext={goNext} nextDisabled={screen.required && !val} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={screen.required && !val} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -930,7 +951,7 @@ function ScreenBody(props) {
               {screen.options.map(o => <Chip key={o} label={o} on={preferred === o} onClick={() => set('preferred_industry', o)} color="GOLD" />)}
             </div>
           </>}
-          <ContinueBar onNext={goNext} nextDisabled={(screen.showCurrentIndustry && !current) || (screen.showPreferredIndustry && !preferred)} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={(screen.showCurrentIndustry && !current) || (screen.showPreferredIndustry && !preferred)} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1001,7 +1022,7 @@ function ScreenBody(props) {
                 onClick={() => { if (!on && atMax) return; toggleArr(screen.key, o) }} />
             })}
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={screen.required && arr.length === 0} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={screen.required && arr.length === 0} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1035,7 +1056,7 @@ function ScreenBody(props) {
               </button>
             )}
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={screen.required && rows.length === 0} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={screen.required && rows.length === 0} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1065,7 +1086,7 @@ function ScreenBody(props) {
               <button onClick={() => set(screen.key, [...links, ''])} style={ghostBtnStyle}>+ Add video</button>
             )}
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={!allValid || (screen.required && !hasOne)} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={!allValid || (screen.required && !hasOne)} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1088,7 +1109,7 @@ function ScreenBody(props) {
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" style={{ display:'none' }} onChange={e => e.target.files[0] && uploadPhoto(e.target.files[0])} />
             </div>
           </div>
-          <ContinueBar onNext={goNext} nextDisabled={photoUploading || (screen.required && !form.photo_url)} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={photoUploading || (screen.required && !form.photo_url)} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1112,7 +1133,7 @@ function ScreenBody(props) {
           </div>
           <p style={{ fontSize:'11px', color:DIM, margin:0, lineHeight:1.6 }}>PDF or Word, up to 10MB. Stored privately and added to your Valoria evidence record for review; never shown publicly.</p>
           {cvError && <p style={{ fontSize:'11px', color:'#F09595', margin:'6px 0 0', lineHeight:1.5 }}>{cvError}</p>}
-          <ContinueBar onNext={goNext} nextDisabled={cvUploading || (screen.required && !form.cv_url)} saving={saving} />
+          <ContinueBar onNext={goNext} nextDisabled={cvUploading || (screen.required && !form.cv_url)} saving={saving} onSkip={!screen.required ? skipCurrent : null} />
         </div>
       )
     }
@@ -1253,13 +1274,17 @@ function Chip({ label, on, onClick, color, disabled }) {
   )
 }
 
-function ContinueBar({ onNext, nextDisabled, saving }) {
+function ContinueBar({ onNext, onSkip, nextDisabled, saving }) {
   return (
-    <div style={{ display:'flex', alignItems:'center', gap:'16px', marginTop:'8px' }}>
+    <div style={{ display:'flex', alignItems:'center', gap:'16px', marginTop:'8px', flexWrap:'wrap' }}>
       <button onClick={onNext} disabled={nextDisabled || saving}
         style={{ padding:'14px 32px', background: !nextDisabled && !saving ? GOLD : 'rgba(201,168,76,.2)', color: !nextDisabled && !saving ? DARK : 'rgba(201,168,76,.4)', fontSize:'12px', fontWeight:700, letterSpacing:'.14em', border:'none', cursor: !nextDisabled && !saving ? 'pointer' : 'not-allowed', fontFamily:'inherit' }}>
         {saving ? 'SAVING…' : 'CONTINUE →'}
       </button>
+      {onSkip && <button type="button" onClick={onSkip} disabled={saving}
+        style={{ padding:'14px 18px', background:'transparent', color:DIM, fontSize:'11px', fontWeight:700, letterSpacing:'.12em', border:`1px solid ${GLINE}`, cursor:saving ? 'not-allowed' : 'pointer', fontFamily:'inherit' }}>
+        SKIP FOR NOW →
+      </button>}
     </div>
   )
 }
