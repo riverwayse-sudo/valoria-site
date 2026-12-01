@@ -631,6 +631,8 @@ test('legacy PRIME color tokens are removed from the active design system', () =
     const callback = read('src/app/auth/callback/page.jsx')
     expect(login).toContain("callback.searchParams.set('valu_taster', '1')")
     expect(login).toContain("returnTo.includes('/valu/register')")
+    expect(login).toContain('const accountFirstRecovery = returnTo.includes')
+    expect(login.indexOf('if (accountFirstRecovery)')).toBeLessThan(login.indexOf('else if (pendingTasterId)'))
     expect(callback).toContain("const accountFirstTaster = params.get('valu_taster') === '1'")
     expect(callback).toContain("fetch('/api/valu-taster/start'")
   })
