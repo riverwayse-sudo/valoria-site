@@ -71,7 +71,7 @@ describe('scanner-safe Supabase email confirmation', () => {
     expect(route).toContain("form-action 'self'")
   })
 
-  test('documents the canonical Supabase confirmation template and redirect allowlist', () => {
+  test('documents the fallback Supabase Auth template and canonical redirect allowlist for other auth emails', () => {
     const template = fs.readFileSync(path.join(__dirname, '../../docs/supabase-auth-email-template.md'), 'utf8')
     expect(template).toContain('{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}')
     expect(template).toContain('https://valoriainstitute.com/auth/callback*')
