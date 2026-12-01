@@ -114,9 +114,16 @@ export async function POST(request) {
     },
   })
   if (createError || !created?.user?.id) {
-    // Do not disclose whether an email already has an account.
+    const alreadyExists = createError?.code === 'email_exists' ||
+      /already registered|already exists|user already registered/i.test(createError?.message || '')
     console.warn('VALU Taster account creation rejected:', createError?.code || 'user_missing')
-    return NextResponse.json({ code: 'ACCOUNT_ALREADY_EXISTS', error: 'This email is already registered. Sign in to your existing Valoria account. If its email is not confirmed, you can request a fresh confirmation link there.' }, { status: 409, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
+    if (alreadyExists) {
+      return NextResponse.json({ code: 'ACCOUNT_ALREADY_EXISTS', error: 'This email is already registered. Sign in to your existing Valoria account. If its email is not confirmed, you can request a fresh confirmation link there.' }, {
+        status: 409,
+        headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
+      })
+    }
+    return fail('We could not complete account creation. Your details have not been changed. Please try again shortly or contact Valoria support if the problem continues.', 503)
   }
 
   const handoffCode = randomBytes(32).toString('base64url')
