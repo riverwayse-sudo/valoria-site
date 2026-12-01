@@ -272,7 +272,7 @@ describe('VALUI marketplace lifecycle contract', () => {
     const login = read('src/app/login/page.jsx')
     expect(signup).toContain('pending_taster_id')
     expect(signup).toContain('emailRedirectTo')
-    expect(signup).toContain("window.location.replace(`/auth/callback?pending_taster_id=${encodeURIComponent(tasterId)}`)")
+    expect(signup).toContain("redirect.searchParams.set('pending_taster_id',tasterId)")
     expect(login).toContain('pending_taster_id')
     expect(login).toContain('/api/link-taster')
   })
