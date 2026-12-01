@@ -12,10 +12,12 @@ describe('main website left-alignment contract', () => {
     expect(layout).toContain('href="#site-content-start"')
   })
 
-  test('all page copy is left aligned across every route', () => {
+  test('editorial copy remains left aligned while interactive controls are centred', () => {
     const css = read('src/styles/globals.css')
     expect(css).toContain('html body *')
     expect(css).toContain('text-align: left !important')
+    expect(css).toContain('html body button')
+    expect(css).toContain('text-align: center !important')
   })
 
   test('desktop dropdowns and mobile navigation are explicitly covered', () => {
