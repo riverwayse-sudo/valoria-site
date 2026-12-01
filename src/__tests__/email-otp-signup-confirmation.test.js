@@ -39,6 +39,23 @@ describe("email OTP signup confirmation", () => {
     expect(login).toContain("window.location.replace('/auth/callback')");
   });
 
+  test("VALU registration recovers when the saved-session check stalls", () => {
+    expect(valuRegister).toContain("SESSION_CHECK_TIMEOUT_MS = 8000");
+    expect(valuRegister).toContain("withTimeout(");
+    expect(valuRegister).toContain("The registration form is available below");
+  });
+
+  test("VALU registration enforces the complete 12-character password policy before enabling submission", () => {
+    const policy = read("../lib/password-policy.js");
+    const createRoute = read("../app/api/valu-taster/register/route.js");
+    expect(policy).toContain("minLength: 12");
+    expect(valuRegister).toContain("validatePassword(form.password)");
+    expect(valuRegister).toContain("passwordCheck.valid && passwordsMatch");
+    expect(valuRegister).toContain("passwordCheck.errors.join(' ')");
+    expect(valuRegister).toContain("The passwords do not match.");
+    expect(createRoute).toContain("validatePassword(password)");
+  });
+
   test("VALU registration creates an unconfirmed account and begins the Taster before email confirmation", () => {
     const createRoute = read("../app/api/valu-taster/register/route.js");
     expect(valuRegister).toContain("/api/valu-taster/register");
