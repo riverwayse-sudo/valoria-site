@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import { normalizeSupabaseProjectUrl } from '@/lib/supabase-url'
 import authConfirmation from '@/lib/auth-confirmation.cjs'
+import { getValuSiteOrigin } from '@/lib/valu-site-origin.cjs'
 
 const { escapeAuthConfirmationHtml, safeAuthConfirmationNextPath } = authConfirmation
 
@@ -22,7 +23,18 @@ function redirectToLogin(request, reason, status = 303) {
 // Email security scanners commonly prefetch GET links. GET only renders a
 // confirmation form; the one-time Supabase token is consumed by the POST.
 export async function GET(request) {
-  const { searchParams } = new URL(request.url)
+  const requestUrl = new URL(request.url)
+  const siteOrigin = getValuSiteOrigin(request.url)
+  if (!siteOrigin) return redirectToLogin(request, 'unavailable', 400)
+  // The Supabase Site URL may still point at the legacy Vercel hostname.
+  // Move the untouched confirmation token to the canonical host before
+  // rendering the form, so the verified session cookie is created there.
+  if (requestUrl.origin !== siteOrigin) {
+    const canonicalUrl = new URL('/auth/confirm', siteOrigin)
+    canonicalUrl.search = requestUrl.search
+    return NextResponse.redirect(canonicalUrl, { status: 307, headers: privateHeaders })
+  }
+  const { searchParams } = requestUrl
   const tokenHash = searchParams.get('token_hash') || ''
   const type = searchParams.get('type') || ''
   const next = safeAuthConfirmationNextPath(searchParams.get('next'), request.url)
