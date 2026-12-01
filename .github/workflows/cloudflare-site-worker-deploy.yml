@@ -83,7 +83,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
 
       - name: Deploy production Worker
-        run: npx wrangler deploy --config wrangler.jsonc
+        run: npx wrangler deploy --config wrangler.jsonc --keep-vars
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 1ac6d89c2eeba85a5390422d6fe97613
@@ -105,6 +105,29 @@ jobs:
 
           curl -fsS "$base/" -o /tmp/valoria-production-home.html
           grep -q 'href="/valu/register/?journey=valu_taster"' /tmp/valoria-production-home.html
+
+          confirm_status="$(curl -sS -D /tmp/valoria-confirm-headers -o /tmp/valoria-confirm.html -w '%{http_code}' "$base/auth/confirm?token_hash=release-probe-token&type=email&next=%2Fauth%2Fcallback")"
+          if [[ "$confirm_status" != "200" ]]; then
+            echo "Scanner-safe email confirmation page returned HTTP $confirm_status"
+            cat /tmp/valoria-confirm.html || true
+            exit 1
+          fi
+          grep -q 'method="post" action="/auth/confirm"' /tmp/valoria-confirm.html
+          grep -q 'name="token_hash" value="release-probe-token"' /tmp/valoria-confirm.html
+          grep -Eiq '^cache-control: no-store' /tmp/valoria-confirm-headers
+          grep -Eiq '^referrer-policy: no-referrer' /tmp/valoria-confirm-headers
+          echo "PASS: production confirmation GET renders a scanner-safe same-origin POST form without consuming the token."
+
+          curl -fsS "$base/" -o /tmp/valoria-production-home.html
+          css_asset="$(grep -oE 'href="/_next/static/css/[^"]+\.css"' /tmp/valoria-production-home.html | head -n1 | cut -d '"' -f2)"
+          if [[ -z "$css_asset" ]]; then
+            echo "Production homepage did not expose a compiled CSS asset."
+            exit 1
+          fi
+          curl -fsS "$base$css_asset" -o /tmp/valoria-production-styles.css
+          grep -Fq '.event-register-button' /tmp/valoria-production-styles.css
+          grep -Fq 'text-align:center!important' /tmp/valoria-production-styles.css
+          echo "PASS: production CSS contains the final shared action-control alignment rule."
 
           curl -fsS "$base/marketplace" -o /tmp/valoria-production-marketplace.html
           grep -q 'Assessment-informed professional profiles' /tmp/valoria-production-marketplace.html
