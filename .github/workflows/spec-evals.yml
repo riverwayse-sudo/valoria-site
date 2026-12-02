@@ -59,3 +59,25 @@ jobs:
           grep -q "FR-009" evals/requirements-traceability.md
           grep -q "isolated staging" .specify/memory/constitution.md
           echo "PASS: public-site constitution, spec, plan, tasks and eval traceability are present."
+
+  scenario-evaluations:
+    name: Public-site scenario evaluations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run traceable site evaluations
+        run: npm run evals:run
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: valoria-site-evaluations-${{ github.run_id }}
+          path: artifacts/evals/public-site-evals.json
+          if-no-files-found: error
