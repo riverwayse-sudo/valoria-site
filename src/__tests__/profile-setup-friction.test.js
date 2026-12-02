@@ -32,4 +32,17 @@ describe('professional profile setup friction controls', () => {
     expect(setup).toContain('onSkip={!screen.required ? skipCurrent : null}')
     expect(setup).toContain('SKIP FOR NOW →')
   })
-})
+
+  test('speaker, facilitator and candidate enrichment questions are genuinely optional', () => {
+    for (const key of ['languages', 'past_events', 'past_clients', 'youtube_links', 'salary_expectation', 'fee_range']) {
+      const screen = new RegExp(`key:'${key}'[\\s\\S]*?required:false`)
+      expect(setup).toMatch(screen)
+    }
+  })
+
+  test('skipping optional industry details clears only the unanswered industry fields', () => {
+    expect(setup).toContain("} else if (screen.kind === 'industry-pair') {")
+    expect(setup).toContain("if (screen.showCurrentIndustry) nextForm.industry = ''")
+    expect(setup).toContain("if (screen.showPreferredIndustry) nextForm.preferred_industry = ''")
+    expect(setup).toContain('const saved = await saveProgress(nextForm)')
+  })})

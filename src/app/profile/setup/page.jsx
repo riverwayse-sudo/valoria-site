@@ -73,7 +73,7 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
     { key:'years_experience', placeholder:'Years of experience', inputType:'number', validator:'number' },
   ], required:false })
   s.push({ key:'bio', kind:'textarea', section:'Profile', title:'Write a short bio.', sub:'First person, 3–4 sentences. What you do, who you serve, what makes you distinct.', placeholder:'I\u2019m a fintech growth strategist with 12 years of experience...', maxLength:600, required:true })
-  s.push({ key:'languages', kind:'multi-chip', section:'Profile', title:'Which languages do you speak?', sub:'Select all that apply.', options:LANGUAGES, required:true })
+  s.push({ key:'languages', kind:'multi-chip', section:'Profile', title:'Which languages do you speak?', sub:'Select all that apply.', options:LANGUAGES, required:false })
   // Public display is the default listing path. The participant confirms
   // public-display consent at submission; no visibility selector is shown.
 
@@ -85,9 +85,9 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   if (isSpeaker || isFacilitator) s.push({ key:'topics', kind:'multi-chip', section:'Expertise', title: isSpeaker ? 'What topics do you speak on?' : 'What areas do you facilitate?', sub:'Select up to 6.', options:TOPICS_POOL, max:6, required:true })
   if (isSpeaker) s.push({ key:'format_capabilities', kind:'multi-chip', section:'Expertise', title:'What speaking formats do you offer?', sub:'Select all that apply.', options:FORMAT_CAPS, required:true, color:'GOLD' })
   if (isSpeaker) s.push({ key:'audience_sizes', kind:'multi-chip', section:'Expertise', title:'What audience sizes have you spoken to?', sub:'Select all that apply.', options:AUDIENCE_SIZES, required:true, color:'GOLD' })
-  if (isSpeaker) s.push({ key:'past_events', kind:'list', section:'Expertise', title:'Any past speaking engagements?', sub:'Up to 3. These build trust with people viewing your profile.', fields:[{ key:'name', placeholder:'Event name' }, { key:'role', placeholder:'Your role' }], max:3, addLabel:'+ Add event', required:true })
+  if (isSpeaker) s.push({ key:'past_events', kind:'list', section:'Expertise', title:'Any past speaking engagements?', sub:'Up to 3. These build trust with people viewing your profile.', fields:[{ key:'name', placeholder:'Event name' }, { key:'role', placeholder:'Your role' }], max:3, addLabel:'+ Add event', required:false })
   if (isFacilitator) s.push({ key:'programme_types', kind:'multi-chip', section:'Expertise', title:'What programme types do you run?', sub:'Select all that apply.', options:PROGRAMME_TYPES, required:true, color:'GOLD' })
-  if (isFacilitator) s.push({ key:'past_clients', kind:'list', section:'Expertise', title:'Any past clients or programmes?', sub:'Up to 3.', fields:[{ key:'name', placeholder:'Organisation' }, { key:'programme', placeholder:'Programme delivered' }], max:3, addLabel:'+ Add client', required:true })
+  if (isFacilitator) s.push({ key:'past_clients', kind:'list', section:'Expertise', title:'Any past clients or programmes?', sub:'Up to 3.', fields:[{ key:'name', placeholder:'Organisation' }, { key:'programme', placeholder:'Programme delivered' }], max:3, addLabel:'+ Add client', required:false })
   if (isCandidate) s.push({ key:'work_history', kind:'list', section:'Expertise', title:'Add your work history.', sub:'Up to 3 roles. Helps people understand your track record.', fields:[{ key:'title', placeholder:'Job title' }, { key:'org', placeholder:'Organisation' }, { key:'duration', type:'select', options:WORK_DURATIONS, placeholder:'Duration' }], max:3, addLabel:'+ Add role', required:true })
   if (isCandidate) s.push({ key:'certifications', kind:'text', section:'Expertise', title:'Any certifications or credentials?', sub:'Optional. Add credentials that strengthen your profile.', placeholder:'PMP, Google Analytics, HubSpot Marketing', required:false })
 
@@ -98,15 +98,15 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   // to upload youtube videos"). Today's blanket required:true sweep
   // briefly made this show to everyone; gating it back to non-candidate
   // tracks only.
-  if (isSpeaker || isFacilitator) s.push({ key:'youtube_links', kind:'link-list', section:'Media', title: isSpeaker ? 'Add your speaker reel.' : 'Add a video link.', sub:'YouTube URLs, up to 4.', max:4, required:true, validator:'youtube' })
+  if (isSpeaker || isFacilitator) s.push({ key:'youtube_links', kind:'link-list', section:'Media', title: isSpeaker ? 'Add your speaker reel.' : 'Add a video link.', sub:'YouTube URLs, up to 4.', max:4, required:false, validator:'youtube' })
   s.push({ key:'linkedin_url', kind:'field-pair', section:'Media', title:'LinkedIn, and a personal site or portfolio?', fields:[
     { key:'linkedin_url', placeholder:'https://linkedin.com/in/yourname', inputType:'url', validator:'linkedin' },
     { key:'website_url', placeholder:'https://yourwebsite.com', inputType:'url', validator:'url' },
   ], required:false })
 
   if (isCandidate) s.push({ key:'notice_period', kind:'select', section:'Terms', title:'How quickly could you start a new role?', sub:'This helps match you to relevant opportunities.', options:NOTICE_PERIODS, required:true })
-  if (isCandidate) s.push({ key:'salary_expectation', kind:'currency-range', section:'Terms', title:'What\u2019s your salary expectation?', sub:'Helps match you to relevant opportunities. Pick your currency.', period:'year', required:true })
-  if (isSpeaker || isFacilitator) s.push({ key:'fee_range', kind:'currency-range', section:'Terms', title: isFacilitator && isSpeaker ? 'Your speaking / facilitation fee?' : isSpeaker ? 'Your speaking fee?' : 'Your facilitation day rate?', sub:'Visible on your profile. Pick your currency.', period:'engagement', required:true })
+  if (isCandidate) s.push({ key:'salary_expectation', kind:'currency-range', section:'Terms', title:'What\u2019s your salary expectation?', sub:'Helps match you to relevant opportunities. Pick your currency.', period:'year', required:false })
+  if (isSpeaker || isFacilitator) s.push({ key:'fee_range', kind:'currency-range', section:'Terms', title: isFacilitator && isSpeaker ? 'Your speaking / facilitation fee?' : isSpeaker ? 'Your speaking fee?' : 'Your facilitation day rate?', sub:'Visible on your profile. Pick your currency.', period:'engagement', required:false })
   s.push({ key:'modality', kind:'multi-chip', section:'Terms', title:'What work modality do you prefer?', sub:'Select all that apply.', options:MODALITY, required:true })
 
   s.push({ key:'review', kind:'review', section:'Review' })
@@ -496,6 +496,9 @@ function ProfileSetupForm() {
       screen.fields.forEach(field => { nextForm[field.key] = '' })
     } else if (screen.kind === 'multi-chip' || screen.kind === 'link-list' || screen.kind === 'list') {
       nextForm[screen.key] = []
+    } else if (screen.kind === 'industry-pair') {
+      if (screen.showCurrentIndustry) nextForm.industry = ''
+      if (screen.showPreferredIndustry) nextForm.preferred_industry = ''
     } else {
       nextForm[screen.key] = ''
     }
