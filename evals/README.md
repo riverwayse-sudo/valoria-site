@@ -2,11 +2,11 @@
 
 This directory defines the evaluation contract for the public Valoria site. It complements (does not replace) the existing Jest, design-system and Cloudflare staging browser checks.
 
-## Run the current deterministic gates
+## The traceable scenario runner
 
-The traceable scenario runner is `npm run evals:run`. It executes the selected journey, authentication, marketplace, responsive-control, accessibility and profile regression suites individually and writes `artifacts/evals/public-site-evals.json`. CI uploads this report for each run.
+Run `npm run evals:run` from the repository root. It executes the journey, authentication, marketplace, responsive-control, accessibility and profile regression suites individually and writes `artifacts/evals/public-site-evals.json`. CI uploads this report for each run.
 
-## Run the current deterministic gates
+## Deterministic local/CI gates
 
 From the repository root:
 
