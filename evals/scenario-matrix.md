@@ -4,6 +4,8 @@
 |---|---|---|---|
 | SITE-JOURNEY-001 | FR-010 | `valu-public-journey-contract.test.js` | Executable |
 | SITE-AUTH-002 | FR-010 | `auth-confirmation.test.js` | Executable |
+| SITE-AUTH-003 | FR-010 | `auth-callback-session.test.js` | Executable |
+| SITE-TASTER-CONFIRM-007 | FR-010 | `taster-post-confirmation-handoff.test.js` | Executable |
 | SITE-MARKETPLACE-003 | FR-008 | `marketplace-lifecycle-contract.test.js` | Executable |
 | SITE-RESPONSIVE-004 | FR-002, FR-003 | `responsive-interactive-control-sizing.test.js` | Executable |
 | SITE-A11Y-005 | FR-004, FR-007 | `production-accessibility-corrections.test.js` | Executable |
