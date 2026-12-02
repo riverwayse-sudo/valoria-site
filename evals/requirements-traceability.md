@@ -11,6 +11,6 @@
 | FR-007 approved design system | Existing design:check, design:surface:check, excellence:check | CI logs |
 | FR-008 privacy | Existing production/staging privacy contract tests | Jest output |
 | FR-009 staging evidence | Existing Cloudflare staging workflow and artifacts | GitHub Actions artifacts |
-| FR-010 preserve journeys | Existing route/registration/confirmation contract tests | Jest + staging route report |
+| FR-010 preserve journeys | Existing route/registration/confirmation contract tests; callback-session and post-Taster confirmation evaluations | Jest + staging route report |
 
 Gaps marked planned are not represented as passing until the corresponding assertions are implemented and run.
