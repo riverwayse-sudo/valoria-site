@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
+const command = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const suites = [
   { id: 'SITE-JOURNEY-001', requirement: 'FR-010', path: 'src/__tests__/valu-public-journey-contract.test.js' },
   { id: 'SITE-AUTH-002', requirement: 'FR-010', path: 'src/__tests__/auth-confirmation.test.js' },
@@ -12,25 +13,33 @@ const suites = [
 ]
 
 const startedAt = new Date().toISOString()
-const command = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const args = ['test', '--', '--runInBand', '--runTestsByPath', ...suites.map(suite => suite.path)]
-const result = spawnSync(command, args, { cwd: process.cwd(), encoding: 'utf8', shell: process.platform === 'win32' })
+const results = []
+for (const suite of suites) {
+  const args = ['test', '--', '--runInBand', '--runTestsByPath', suite.path]
+  const run = spawnSync(command, args, { cwd: process.cwd(), encoding: 'utf8', shell: process.platform === 'win32' })
+  results.push({
+    ...suite,
+    status: run.status === 0 ? 'passed' : 'failed',
+    exitCode: run.status ?? 1,
+    stdout: run.stdout || '',
+    stderr: run.stderr || '',
+  })
+}
 const report = {
   suite: 'Valoria public-site deterministic evaluations',
   startedAt,
   completedAt: new Date().toISOString(),
   commit: process.env.GITHUB_SHA || process.env.GIT_COMMIT || 'local-unrecorded',
-  command: [command, ...args].join(' '),
-  scenarios: suites.map(suite => ({ ...suite, status: result.status === 0 ? 'passed' : 'failed' })),
-  exitCode: result.status ?? 1,
-  signal: result.signal || null,
-  stdout: result.stdout || '',
-  stderr: result.stderr || '',
+  scenarios: results,
+  passed: results.filter(item => item.status === 'passed').length,
+  failed: results.filter(item => item.status !== 'passed').length,
 }
 const output = resolve('artifacts/evals/public-site-evals.json')
 mkdirSync(dirname(output), { recursive: true })
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n')
-process.stdout.write(report.stdout)
-process.stderr.write(report.stderr)
+for (const item of results) {
+  process.stdout.write(`[${item.status.toUpperCase()}] ${item.id} — ${item.requirement}\n`)
+  if (item.status !== 'passed') process.stderr.write(item.stderr || item.stdout)
+}
 process.stdout.write(`\nEvaluation report: ${output}\n`)
-process.exitCode = report.exitCode
+process.exitCode = report.failed ? 1 : 0
