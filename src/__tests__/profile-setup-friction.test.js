@@ -45,5 +45,4 @@ describe('professional profile setup friction controls', () => {
     expect(setup).toContain("if (screen.showCurrentIndustry) nextForm.industry = ''")
     expect(setup).toContain("if (screen.showPreferredIndustry) nextForm.preferred_industry = ''")
     expect(setup).toContain('const saved = await saveProgress(nextForm)')
-  })
-}
+  })})
