@@ -53,5 +53,4 @@ describe('responsive interactive control sizing', () => {
     expect(styles).toContain('min-height: 48px !important')
     expect(styles).toContain('min-block-size: 48px !important')
     expect(styles).toContain('input:not([type="checkbox"])')
-  })
-}
+  })})
