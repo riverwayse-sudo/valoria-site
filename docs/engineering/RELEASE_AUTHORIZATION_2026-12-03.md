@@ -1,0 +1,11 @@
+# Production release authorization — 3 December 2026
+
+The project owner approved production release of the merged profile setup deduplication changes in PR #563 (merge commit `8ebbf9fc42a0e430775d95fb0bd9e8e68dbcd20c`).
+
+Target: Cloudflare production Worker `valoria-institute-site`.
+
+Scope: reuse already populated professional profile fields and suppress duplicate profile setup questions where the corresponding values already exist.
+
+Release boundary: preserve existing profile records, answers, assessment scores, VALU points, eligibility, consent and marketplace listing state. No participant-data migration or bulk profile rewrite is authorized.
+
+Release dependency: the platform assessment Worker release is promoted first. Production route and responsive UI acceptance must pass before closeout.
