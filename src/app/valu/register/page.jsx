@@ -243,7 +243,7 @@ const styles = {
   copy: { color: MUTED, fontSize: 14, lineHeight: 1.75, margin: '0 0 24px' },
   form: { display: 'grid', gap: 13 },
   label: { display: 'grid', gap: 7, color: 'rgba(247,244,238,.72)', fontSize: 9, fontWeight: 800, letterSpacing: '.12em' },
-  input: { width: '100%', boxSizing: 'border-box', minHeight: 46, padding: '12px 13px', borderRadius: 7, border: '1px solid rgba(212,201,168,.22)', background: '#23233A', color: PARCHMENT, fontSize: 14, fontFamily: 'inherit', outline: 'none' },
+  input: { width: '100%', boxSizing: 'border-box', minHeight: 48, height: 48, padding: '12px 13px', borderRadius: 7, border: '1px solid rgba(212,201,168,.22)', background: '#23233A', color: PARCHMENT, fontSize: 14, fontFamily: 'inherit', outline: 'none' },
   consent: { display: 'flex', alignItems: 'flex-start', gap: 10, color: MUTED, fontSize: 11, lineHeight: 1.65 },
   primary: { width: '100%', minHeight: 48, border: 0, borderRadius: 999, background: GOLD, color: DARK, fontSize: 10, fontWeight: 900, letterSpacing: '.12em', cursor: 'pointer', marginTop: 6 },
   secondary: { width: '100%', minHeight: 44, border: '1px solid rgba(201,168,76,.35)', borderRadius: 999, background: 'transparent', color: GOLD, fontSize: 10, fontWeight: 800, letterSpacing: '.1em', cursor: 'pointer' },

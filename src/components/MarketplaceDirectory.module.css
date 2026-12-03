@@ -1090,3 +1090,7 @@
   text-align: center;
 }
 @media(max-width:520px){.tabs a{flex:1 1 calc(50% - 8px);min-width:0}}
+
+
+/* Production audit: consistent accessible touch targets across all profile cards. */
+.view.viewButton{box-sizing:border-box;min-height:48px!important;height:48px!important;flex-basis:48px!important;padding-top:12px!important}
