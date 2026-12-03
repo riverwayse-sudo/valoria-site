@@ -9,3 +9,8 @@ Scope: reuse already populated professional profile fields and suppress duplicat
 Release boundary: preserve existing profile records, answers, assessment scores, VALU points, eligibility, consent and marketplace listing state. No participant-data migration or bulk profile rewrite is authorized.
 
 Release dependency: the platform assessment Worker release is promoted first. Production route and responsive UI acceptance must pass before closeout.
+
+
+## Follow-up responsive touch-target correction
+
+The project owner also approved the production promotion of the 48px interactive target corrections in PR #564 (merge commit `788d51a1f834a80834fe827c99416de8b5f7e828`). The correction changes presentation dimensions only and preserves all account, assessment, profile, score and marketplace records. The production UI audit must be rerun after deployment.
