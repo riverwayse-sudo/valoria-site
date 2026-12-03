@@ -63,17 +63,22 @@ function buildScreens(form, showTrackScreens, allowAddTrack, prefilledFields = [
   // asked before name/headline/etc. Title is explicit about "currently"
   // since a bare "which industry do you know best" reads as ambiguous next
   // to the preferred-industry question right after it.
-  s.push({ key:'industry', kind:'industry-pair', section:'Profile', title:prefilledFields.includes('industry') ? 'Which industry would you like to move into?' : 'Which industry are you in?', options:INDUSTRIES, required:true, showCurrentIndustry:!prefilledFields.includes('industry'), showPreferredIndustry:!prefilledFields.includes('preferred_industry') })
+  const showCurrentIndustry = !prefilledFields.includes('industry')
+  const showPreferredIndustry = !prefilledFields.includes('preferred_industry')
+  if (showCurrentIndustry || showPreferredIndustry) {
+    s.push({ key:'industry', kind:'industry-pair', section:'Profile', title:showCurrentIndustry ? 'Which industry are you in?' : 'Which industry would you like to move into?', options:INDUSTRIES, required:true, showCurrentIndustry, showPreferredIndustry })
+  }
   if (!prefilledFields.includes('display_name')) s.push({ key:'display_name', kind:'text', section:'Profile', title:'What should we call you?', sub:'Your professional profile is listed publicly once public-display consent is recorded and the listing requirements are met.', placeholder:'Your full professional name', required:true })
-  s.push({ key:'phone', kind:'text', section:'Profile', inputType:'tel', title:'What\u2019s your phone number?', sub:'Kept private — only shared once Valoria facilitates an introduction.', placeholder:'+234 801 234 5678', required:true, validator:'phone' })
+  if (!prefilledFields.includes('phone')) s.push({ key:'phone', kind:'text', section:'Profile', inputType:'tel', title:'What\u2019s your phone number?', sub:'Kept private — only shared once Valoria facilitates an introduction.', placeholder:'+234 801 234 5678', required:true, validator:'phone' })
   if (!prefilledFields.includes('current_job_title')) s.push({ key:'current_job_title', kind:'text', section:'Profile', title:'What\u2019s your current job title?', sub:'Your actual title — this stays factual and separate from your headline below.', placeholder:'e.g. Senior Product Manager', required:true })
   if (!prefilledFields.includes('headline')) s.push({ key:'headline', kind:'text', section:'Profile', title:'Sum up what you do in one line.', sub:'This is the first thing people see on your profile.', placeholder: isSpeaker ? 'e.g. Executive Coach & Leadership Speaker' : 'e.g. Head of Strategy — Fintech & Payments', maxLength:100, required:true })
-  s.push({ key:'location', kind:'field-pair', section:'Profile', title:prefilledFields.includes('location') ? 'How long have you worked?' : 'Where are you based, and for how long have you worked?', fields:[
+  const remainingLocationFields = [
     ...(!prefilledFields.includes('location') ? [{ key:'location', placeholder:'City, country', validator:'place' }] : []),
-    { key:'years_experience', placeholder:'Years of experience', inputType:'number', validator:'number' },
-  ], required:false })
-  s.push({ key:'bio', kind:'textarea', section:'Profile', title:'Write a short bio.', sub:'First person, 3–4 sentences. What you do, who you serve, what makes you distinct.', placeholder:'I\u2019m a fintech growth strategist with 12 years of experience...', maxLength:600, required:true })
-  s.push({ key:'languages', kind:'multi-chip', section:'Profile', title:'Which languages do you speak?', sub:'Select all that apply.', options:LANGUAGES, required:true })
+    ...(!prefilledFields.includes('years_experience') ? [{ key:'years_experience', placeholder:'Years of experience', inputType:'number', validator:'number' }] : []),
+  ]
+  if (remainingLocationFields.length) s.push({ key:'location', kind:'field-pair', section:'Profile', title:remainingLocationFields.some(field => field.key === 'location') ? 'Where are you based, and for how long have you worked?' : 'How long have you worked?', fields:remainingLocationFields, required:false })
+  if (!prefilledFields.includes('bio')) s.push({ key:'bio', kind:'textarea', section:'Profile', title:'Write a short bio.', sub:'First person, 3–4 sentences. What you do, who you serve, what makes you distinct.', placeholder:'I\u2019m a fintech growth strategist with 12 years of experience...', maxLength:600, required:true })
+  if (!prefilledFields.includes('languages')) s.push({ key:'languages', kind:'multi-chip', section:'Profile', title:'Which languages do you speak?', sub:'Select all that apply.', options:LANGUAGES, required:true })
   // Public display is the default listing path. The participant confirms
   // public-display consent at submission; no visibility selector is shown.
 
@@ -238,8 +243,12 @@ function ProfileSetupForm() {
           ...(existing.current_job_title ? ['current_job_title'] : []),
           ...(existing.headline ? ['headline'] : []),
           ...(existing.location ? ['location'] : []),
+          ...(existing.experience_years != null ? ['years_experience'] : []),
           ...(existing.industry ? ['industry'] : []),
           ...(existing.preferred_industries?.length ? ['preferred_industry'] : []),
+          ...(existing.phone ? ['phone'] : []),
+          ...(existing.bio ? ['bio'] : []),
+          ...(existing.languages?.length ? ['languages'] : []),
         ])
         setForm(f => ({
           ...f, ...existing,

@@ -13,6 +13,21 @@ describe('professional profile setup friction controls', () => {
     expect(progressive).toContain('headline: form.current_job_title.trim(),')
   })
 
+  test('does not repeat saved contact, biography, experience, or language details', () => {
+    expect(setup).toContain("...(existing.phone ? ['phone'] : []),")
+    expect(setup).toContain("...(existing.bio ? ['bio'] : []),")
+    expect(setup).toContain("...(existing.languages?.length ? ['languages'] : []),")
+    expect(setup).toContain("...(existing.experience_years != null ? ['years_experience'] : []),")
+    expect(setup).toContain("if (!prefilledFields.includes('phone'))")
+    expect(setup).toContain("if (!prefilledFields.includes('bio'))")
+    expect(setup).toContain("if (!prefilledFields.includes('languages'))")
+  })
+
+  test('does not render empty industry or location screens when every field is already saved', () => {
+    expect(setup).toContain('if (showCurrentIndustry || showPreferredIndustry)')
+    expect(setup).toContain('if (remainingLocationFields.length)')
+  })
+
   test('location and experience can be skipped', () => {
     expect(setup).toContain("key:'location', kind:'field-pair'")
     expect(setup).toContain("{ key:'years_experience', placeholder:'Years of experience'")
