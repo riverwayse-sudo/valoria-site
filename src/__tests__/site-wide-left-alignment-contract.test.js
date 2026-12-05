@@ -32,7 +32,7 @@ describe('main website left-alignment contract', () => {
     const home = read('src/app/home.css')
     expect(pages).toContain('calc(100% - 2 * var(--pad))')
     expect(pages).toContain('var(--vi-content,1160px)')
-    expect(pages).toContain('.page-section-inner{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
+    expect(pages).toContain('.page-section-inner{width:min(var(--vi-grid-max-width,1320px),calc(100% - 2 * var(--vi-grid-margin,40px)))')
     expect(pages).toContain('.vs-shell{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
     const components = read('src/styles/component-system.css')
     expect(components).toContain('.journey-shell{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
