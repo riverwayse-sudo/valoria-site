@@ -6,7 +6,7 @@
 :root {
   --space-section: clamp(88px, 8vw, 124px);
   --space-section-tight: clamp(64px, 7vw, 88px);
-  --space-content-width: var(--vi-content, 1160px);
+  --space-content-width: var(--vi-grid-max-width, 1320px);
   --home-radius: 22px;
   --home-radius-sm: 16px;
 }
@@ -27,7 +27,7 @@
 }
 
 .home-redesign-root .container {
-  width: min(var(--space-content-width), calc(100% - 2 * var(--pad)));
+  width: min(var(--space-content-width), calc(100% - 80px));
   max-width: var(--space-content-width);
   margin-inline: auto;
   padding-inline: 0;
@@ -136,14 +136,14 @@
 .hero-slider .hero-inner {
   position: relative;
   z-index: 1;
-  width: min(var(--space-content-width), calc(100% - 2 * var(--pad)));
+  width: min(var(--space-content-width), calc(100% - 80px));
   max-width: var(--space-content-width);
   min-height: 100%;
   margin-inline: auto;
   padding-block: clamp(28px, 4vw, 48px);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(320px, .75fr);
-  gap: clamp(40px, 6vw, 84px);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--vi-grid-gutter, 24px);
   align-items: center;
 }
 

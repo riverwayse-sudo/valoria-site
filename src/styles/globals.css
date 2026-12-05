@@ -68,8 +68,8 @@ button, [role="button"], input[type="submit"], input[type="button"] { font-famil
   --font: 'Raleway', sans-serif;
   --font-display: 'Raleway', sans-serif;
   --card-color: #C9A84C;
-  --max: 1160px;
-  --pad: clamp(24px, 5vw, 64px);
+  --max: 1320px;
+  --pad: var(--vi-grid-margin, 40px);
   --btn-radius: 9999px;
   --card-radius: 22px;
   --nav-bg: #0F0F1A;

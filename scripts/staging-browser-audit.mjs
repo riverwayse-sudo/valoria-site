@@ -9,7 +9,11 @@ const POST_TASTER_ID = '66666666-6666-4666-8666-666666666666'
 const OUT = path.resolve('artifacts/staging-browser-audit')
 const viewports = [
   { name: 'desktop', width: 1440, height: 960, isMobile: false },
+  { name: 'laptop', width: 1366, height: 900, isMobile: false },
+  { name: 'compact-laptop', width: 1280, height: 800, isMobile: false },
+  { name: 'tablet', width: 768, height: 1024, isMobile: false },
   { name: 'mobile', width: 390, height: 844, isMobile: true },
+  { name: 'small-mobile', width: 360, height: 800, isMobile: true },
 ]
 const routes = [
   { name: 'homepage', url: `${SITE}/`, site: true },

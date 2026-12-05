@@ -32,8 +32,8 @@ describe('main website left-alignment contract', () => {
     const home = read('src/app/home.css')
     expect(pages).toContain('calc(100% - 2 * var(--pad))')
     expect(pages).toContain('var(--vi-content,1160px)')
-    expect(pages).toContain('.page-section-inner{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
-    expect(pages).toContain('.vs-shell{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
+    expect(pages).toContain('.page-section-inner{width:min(var(--vi-grid-max-width,1320px),calc(100% - 2 * var(--vi-grid-margin,40px)))')
+    expect(pages).toContain('.vs-shell{width:min(var(--vi-grid-max-width,1320px),calc(100% - 2 * var(--vi-grid-margin,40px)))')
     const components = read('src/styles/component-system.css')
     expect(components).toContain('.journey-shell{width:min(var(--vi-content,1160px),calc(100% - 2 * var(--pad)))')
     expect(components).toContain('.session-showcase-inner{position:relative;z-index:1;width:100%;max-width:var(--vi-content,1160px)')
@@ -42,8 +42,26 @@ describe('main website left-alignment contract', () => {
     expect(components).toContain('.uf-bottom{width:100%;max-width:var(--vi-content,1160px)')
     expect(pages).toContain('.page-hero{position:relative;padding:152px 0 88px')
     expect(pages).toContain('.page-section{padding:clamp(72px,8vw,112px) 0')
-    expect(home).toContain('--space-content-width: var(--vi-content, 1160px)')
+    expect(home).toContain('--space-content-width: var(--vi-grid-max-width, 1320px)')
     expect(home).toContain('calc(100% - 2 * var(--pad))')
+  })
+
+  test('responsive grid system is loaded and applied across shared site surfaces', () => {
+    const layout = read('src/app/layout.jsx')
+    const grid = read('src/styles/grid-system.css')
+    const pages = read('src/app/pages.css')
+    const marketplace = read('src/components/MarketplaceDirectory.module.css')
+    expect(layout).toContain("import '../styles/grid-system.css'")
+    expect(grid).toContain('--vi-grid-max-width: 1320px')
+    expect(grid).toContain('--vi-grid-columns: 12')
+    expect(grid).toContain('--vi-grid-columns: 8')
+    expect(grid).toContain('--vi-grid-columns: 4')
+    expect(grid).toContain('.vi-grid-container')
+    expect(grid).toContain('.vi-grid {')
+    expect(pages).toContain('var(--vi-grid-margin,40px)')
+    expect(pages).toContain('.valu-wrap{width:min(var(--vi-grid-max-width,1320px)')
+    expect(marketplace).toContain('var(--vi-grid-max-width,1320px)')
+    expect(marketplace).toContain('grid-template-columns:repeat(3,minmax(0,1fr))')
   })
 
   test('homepage and marketplace use compact first-viewport geometry and restrained card density', () => {
@@ -117,7 +135,7 @@ describe('main website left-alignment contract', () => {
 
   test('fixed navigation and footer container share the public-page content grid', () => {
     const components = read('src/styles/component-system.css')
-    expect(components).toContain('padding-inline:max(var(--pad),calc((100vw - var(--vi-content,1160px))/2))')
+    expect(components).toContain('padding-inline:max(var(--vi-grid-margin,40px),calc((100vw - var(--vi-grid-max-width,1320px))/2))')
     expect(components).toContain('.vi-footer > .container{')
     expect(components).toContain('max-width:none;')
     expect(components).toContain('.uf-bottom{align-items:flex-start;text-align:left}')
