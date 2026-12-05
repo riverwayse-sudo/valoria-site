@@ -1096,3 +1096,24 @@
 .view.viewButton{box-sizing:border-box;min-height:48px!important;height:48px!important;flex-basis:48px!important;padding-top:12px!important}
 
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+
+/* Responsive grid contract: 12-column desktop, 8-column tablet, 4-column mobile. */
+.header{padding-inline:var(--vi-grid-margin,40px)}
+.containerControl{
+  grid-template-columns:minmax(240px,1.5fr) repeat(4,minmax(150px,1fr)) auto;
+  gap:12px;
+}
+@media(max-width:1100px){
+  .containerControl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .containerControl > input{grid-column:span 2}
+}
+@media(max-width:900px){
+  .containerControl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .containerControl > input,.containerControl > button{grid-column:1 / -1}
+}
+@media(max-width:640px){
+  .header{padding-inline:var(--vi-grid-margin,20px)}
+  .containerControl{grid-template-columns:minmax(0,1fr)}
+  .containerControl > input,.containerControl > button{grid-column:auto}
+}
