@@ -136,7 +136,7 @@
 .hero-slider .hero-inner {
   position: relative;
   z-index: 1;
-  width: min(var(--space-content-width), calc(100% - 2 * var(--pad)));
+  width: min(var(--space-content-width), calc(100% - 80px));
   max-width: var(--space-content-width);
   min-height: 100%;
   margin-inline: auto;
