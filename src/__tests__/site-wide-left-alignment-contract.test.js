@@ -46,6 +46,24 @@ describe('main website left-alignment contract', () => {
     expect(home).toContain('calc(100% - 2 * var(--pad))')
   })
 
+  test('responsive grid system is loaded and applied across shared site surfaces', () => {
+    const layout = read('src/app/layout.jsx')
+    const grid = read('src/styles/grid-system.css')
+    const pages = read('src/app/pages.css')
+    const marketplace = read('src/components/MarketplaceDirectory.module.css')
+    expect(layout).toContain("import '../styles/grid-system.css'")
+    expect(grid).toContain('--vi-grid-max-width: 1320px')
+    expect(grid).toContain('--vi-grid-columns: 12')
+    expect(grid).toContain('--vi-grid-columns: 8')
+    expect(grid).toContain('--vi-grid-columns: 4')
+    expect(grid).toContain('.vi-grid-container')
+    expect(grid).toContain('.vi-grid {')
+    expect(pages).toContain('var(--vi-grid-margin,40px)')
+    expect(pages).toContain('.valu-wrap{width:min(var(--vi-grid-max-width,1320px)')
+    expect(marketplace).toContain('var(--vi-grid-max-width,1320px)')
+    expect(marketplace).toContain('grid-template-columns:repeat(3,minmax(0,1fr))')
+  })
+
   test('homepage and marketplace use compact first-viewport geometry and restrained card density', () => {
     const home = read('src/app/home.css')
     const marketplace = read('src/components/MarketplaceDirectory.module.css')
