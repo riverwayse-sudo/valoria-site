@@ -1109,6 +1109,7 @@
   .containerControl > input{grid-column:span 2}
 }
 @media(max-width:900px){
+  .header{padding-inline:var(--vi-grid-margin,32px)}
   .containerControl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .containerControl > input,.containerControl > button{grid-column:1 / -1}
 }
