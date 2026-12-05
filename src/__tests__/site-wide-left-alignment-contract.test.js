@@ -42,7 +42,7 @@ describe('main website left-alignment contract', () => {
     expect(components).toContain('.uf-bottom{width:100%;max-width:var(--vi-content,1160px)')
     expect(pages).toContain('.page-hero{position:relative;padding:152px 0 88px')
     expect(pages).toContain('.page-section{padding:clamp(72px,8vw,112px) 0')
-    expect(home).toContain('--space-content-width: var(--vi-content, 1160px)')
+    expect(home).toContain('--space-content-width: var(--vi-grid-max-width, 1320px)')
     expect(home).toContain('calc(100% - 2 * var(--pad))')
   })
 
