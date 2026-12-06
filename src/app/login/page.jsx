@@ -413,6 +413,21 @@ export default function LoginPage() {
           <button type="button" onClick={handleReset} disabled={resetting} style={styles.forgotBtn}>
             {resetting ? 'Sending reset link...' : 'Forgot password?'}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!form.email.trim()) {
+                setError('Enter your email address first.')
+                return
+              }
+              setConfirmationRequired(true)
+              setError('')
+              setConfirmationMessage('')
+            }}
+            style={styles.forgotBtn}
+          >
+            Resend confirmation email
+          </button>
         </form>
         )}
 
