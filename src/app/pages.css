@@ -684,3 +684,21 @@ html body textarea {
     inline-size: 100%;
   }
 }
+
+
+/* Production audit remediation: CSS-module actions and inline-styled form fields.
+   Keep this final override after page styles so the measured hit-area contract
+   also applies to hashed CSS-module class names and inline 46px input styles. */
+html body button[class*="viewButton"],
+html body a[class*="viewButton"],
+html body [role="button"][class*="viewButton"] {
+  box-sizing: border-box !important;
+  min-height: 48px !important;
+  min-block-size: 48px !important;
+}
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
+html body select,
+html body textarea {
+  min-height: 48px !important;
+  min-block-size: 48px !important;
+}
