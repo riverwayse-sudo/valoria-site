@@ -8,7 +8,7 @@ function read(relative) {
 describe('Valoria shared content alignment contract', () => {
   test('the global layout loads the grid and its alignment layer exactly once', () => {
     const layout = read('src/app/layout.jsx')
-    expect((layout.match(/grid-system\\.css/g) || []).length).toBe(1)
+    expect((layout.split("import '../styles/grid-system.css'").length - 1)).toBe(1)
     expect(layout).toContain("import '../styles/content-alignment.css'")
   })
 
