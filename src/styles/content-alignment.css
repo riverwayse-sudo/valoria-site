@@ -167,3 +167,5 @@ footer.vi-footer { padding-inline: var(--vi-grid-margin, 40px); }
     width: min(calc(100% - 2 * var(--vi-grid-margin, 20px)), var(--vi-content-max-width));
   }
 }
+
+/* Isolated staging validation snapshot: grid alignment contract. */
