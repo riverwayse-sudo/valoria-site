@@ -1,0 +1,169 @@
+/* VALORIA CONTENT ALIGNMENT CONTRACT
+   Shared alignment layer for the Institute website.
+   Keeps content edges, section widths, column rhythm and responsive spans
+   governed by the same measured grid without changing application behaviour.
+*/
+:root {
+  --vi-content-max-width: var(--vi-grid-max-width, 1320px);
+  --vi-content-gutter: var(--vi-grid-gutter, 24px);
+  --vi-section-space: var(--vi-grid-section-gap, clamp(64px, 7vw, 104px));
+}
+
+/* Canonical outer edges: public pages, VALU pages, journeys and shared features. */
+.page-hero-inner,
+.page-section-inner,
+.valu-wrap,
+.vs-shell,
+.journey-shell,
+.session-showcase-inner,
+.session-series-inner,
+.uf-grid,
+.uf-bottom {
+  width: min(calc(100% - 2 * var(--vi-grid-margin, 40px)), var(--vi-content-max-width));
+  max-width: var(--vi-content-max-width);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+/* Repair legacy max-width caps that silently prevented the shared grid widening. */
+.page-section-inner { max-width: var(--vi-content-max-width); }
+.uf-grid, .uf-bottom { max-width: var(--vi-content-max-width); }
+
+/* Page sections use the same column rhythm rather than independent 1fr layouts. */
+.page-section-inner > .two-col,
+.page-section-inner .two-col,
+.valu-two,
+.valu-outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--vi-content-gutter);
+  row-gap: var(--vi-content-gutter);
+  align-items: start;
+}
+.page-section-inner > .two-col > *,
+.page-section-inner .two-col > *,
+.valu-two > *,
+.valu-outcome-grid > * {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+/* Editorial card collections align to the same 12-column tracks. */
+.insights-grid,
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--vi-content-gutter);
+}
+.insights-grid > *,
+.events-grid > * {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+/* Homepage: hero, section copy and supporting panels share the same outer edges. */
+.home-redesign-root .container,
+.hero-slider .hero-inner {
+  width: min(var(--space-content-width, 1320px), calc(100% - 2 * var(--vi-grid-margin, 40px)));
+  max-width: var(--space-content-width, 1320px);
+}
+.home-section-heading {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--vi-content-gutter);
+}
+.hero-slider .hero-inner,
+.hero-slider .hero-event-slide .hero-inner {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--vi-content-gutter);
+}
+
+/* Keep text measures readable inside the wider page grid. */
+.page-sub,
+.valu-lede,
+.vs-lede,
+.journey-lede,
+.session-showcase-title,
+.session-series-title {
+  text-wrap: pretty;
+}
+.page-sub { max-width: 720px; }
+.valu-lede, .vs-lede { max-width: 760px; }
+
+/* Fixed navigation and footer align to the same content edges. */
+nav.vi-nav {
+  padding-inline: max(var(--vi-grid-margin, 40px), calc((100vw - var(--vi-content-max-width)) / 2));
+}
+footer.vi-footer { padding-inline: var(--vi-grid-margin, 40px); }
+.uf-grid, .uf-bottom { width: 100%; }
+
+/* Prevent grid children from forcing overflow and keep controls within their tracks. */
+.page-section-inner *,
+.valu-wrap *,
+.vs-shell *,
+.journey-shell *,
+.session-showcase-inner *,
+.session-series-inner * {
+  min-width: 0;
+}
+.page-section-inner :where(img, video, iframe),
+.valu-wrap :where(img, video, iframe),
+.vs-shell :where(img, video, iframe) {
+  max-width: 100%;
+}
+
+/* Tablet: two-up content remains balanced on the 8-column grid. */
+@media (max-width: 1023px) {
+  .page-section-inner > .two-col,
+  .page-section-inner .two-col,
+  .valu-two,
+  .valu-outcome-grid,
+  .insights-grid,
+  .events-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .page-section-inner > .two-col > *,
+  .page-section-inner .two-col > *,
+  .valu-two > *,
+  .valu-outcome-grid > *,
+  .insights-grid > *,
+  .events-grid > * { grid-column: span 4; }
+  .home-section-heading { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+/* Mobile: all editorial content returns to one readable column on 4 tracks. */
+@media (max-width: 767px) {
+  .page-section-inner > .two-col,
+  .page-section-inner .two-col,
+  .valu-two,
+  .valu-outcome-grid,
+  .insights-grid,
+  .events-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+  .page-section-inner > .two-col > *,
+  .page-section-inner .two-col > *,
+  .valu-two > *,
+  .valu-outcome-grid > *,
+  .insights-grid > *,
+  .events-grid > * { grid-column: 1 / -1; }
+  .home-redesign-root .container,
+  .hero-slider .hero-inner {
+    width: min(var(--space-content-width, 1320px), calc(100% - 2 * var(--vi-grid-margin, 20px)));
+  }
+  .home-section-heading { margin-bottom: 32px; }
+  .hero-slider .hero-inner,
+  .hero-slider .hero-event-slide .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .page-section { padding-block: var(--vi-section-space); }
+  .page-hero-inner,
+  .page-section-inner,
+  .valu-wrap,
+  .vs-shell,
+  .journey-shell,
+  .session-showcase-inner,
+  .session-series-inner,
+  .uf-grid,
+  .uf-bottom {
+    width: min(calc(100% - 2 * var(--vi-grid-margin, 20px)), var(--vi-content-max-width));
+  }
+}
