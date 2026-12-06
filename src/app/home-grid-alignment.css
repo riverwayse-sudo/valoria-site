@@ -1,0 +1,85 @@
+/* VALORIA HOMEPAGE GRID ALIGNMENT
+   Homepage composition uses the same 12 / 8 / 4 track system as the
+   Institute content shell. This is layout-only: copy, links and behaviour
+   remain owned by the existing homepage components.
+*/
+.hero-slider .hero-inner,
+.home-section-heading,
+.home-pathways .home-pathway-grid,
+.valu-conversion .valu-conversion-shell {
+  display: grid;
+  grid-template-columns: repeat(var(--vi-grid-columns, 12), minmax(0, 1fr));
+  column-gap: var(--vi-grid-gutter, 24px);
+  min-width: 0;
+}
+
+.hero-slider .hero-inner > :first-child,
+.home-section-heading > :first-child,
+.valu-conversion .valu-conversion-intro {
+  grid-column: span 7;
+  min-width: 0;
+}
+
+.hero-slider .hero-inner > :last-child,
+.home-section-heading > p,
+.valu-conversion .valu-conversion-card {
+  grid-column: span 5;
+  min-width: 0;
+}
+
+.home-pathways .home-pathway-grid {
+  row-gap: 0;
+}
+
+.home-pathways .home-pathway-card {
+  grid-column: span 4;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .hero-slider .hero-inner,
+  .home-section-heading,
+  .home-pathways .home-pathway-grid,
+  .valu-conversion .valu-conversion-shell {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .hero-slider .hero-inner > :first-child,
+  .hero-slider .hero-inner > :last-child,
+  .home-section-heading > :first-child,
+  .home-section-heading > p,
+  .home-pathways .home-pathway-card,
+  .valu-conversion .valu-conversion-intro,
+  .valu-conversion .valu-conversion-card {
+    grid-column: 1 / -1;
+  }
+
+  .home-pathways .home-pathway-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--valoria-brass);
+  }
+
+  .home-pathways .home-pathway-card:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-slider .hero-inner,
+  .home-section-heading,
+  .home-pathways .home-pathway-grid,
+  .valu-conversion .valu-conversion-shell {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--vi-grid-gutter, 16px);
+  }
+
+  .hero-slider .hero-inner > :first-child,
+  .hero-slider .hero-inner > :last-child,
+  .home-section-heading > :first-child,
+  .home-section-heading > p,
+  .home-pathways .home-pathway-card,
+  .valu-conversion .valu-conversion-intro,
+  .valu-conversion .valu-conversion-card {
+    grid-column: 1 / -1;
+  }
+}
