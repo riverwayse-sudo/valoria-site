@@ -46,4 +46,11 @@ describe('responsive interactive control sizing', () => {
     expect(audit).toContain('frame.remove()')
     expect(audit).toContain('excludedThirdPartyFrames')
   })
-})
+
+  test('production audit targets CSS-module profile actions and inline-styled form controls', () => {
+    const styles = read('src/app/pages.css')
+    expect(styles).toContain('button[class*="viewButton"]')
+    expect(styles).toContain('min-height: 48px !important')
+    expect(styles).toContain('min-block-size: 48px !important')
+    expect(styles).toContain('input:not([type="checkbox"])')
+  })})
