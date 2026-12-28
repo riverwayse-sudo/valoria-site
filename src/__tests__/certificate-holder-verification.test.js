@@ -1,0 +1,36 @@
+const fs = require('fs')
+const path = require('path')
+
+const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8')
+
+describe('certificate holder verification contract', () => {
+  const pagePath = 'src/app/certificate/[token]/page.jsx'
+
+  test('the verified certificate resolves its holder from the certificate professional_id', () => {
+    const page = read(pagePath)
+    expect(page).toContain(".select('certificate_number,title,event_title,event_date,issuer,issued_at,professional_id')")
+    expect(page).toContain(".from('professional_profiles')")
+    expect(page).toContain(".select('display_name')")
+    expect(page).toContain('.eq(\'id\',certificate.professional_id)')
+  })
+
+  test('the verification page fails closed when the linked holder cannot be confirmed', () => {
+    const page = read(pagePath)
+    expect(page).toContain('if(holderError || !holder')
+    expect(page).toContain('Certificate not verified.')
+    expect(page).toContain('could not confirm the certificate holder')
+  })
+
+  test('the public verification record visibly identifies the certificate holder', () => {
+    const page = read(pagePath)
+    expect(page).toContain('CERTIFICATE HOLDER')
+    expect(page).toContain('{holder.display_name}')
+  })
+
+  test('the holder is not inferred from a filename, recipient email or request parameter', () => {
+    const page = read(pagePath)
+    expect(page).toContain('canonical professional_id')
+    expect(page).not.toContain('request.json')
+    expect(page).not.toContain('filename')
+  })
+})
