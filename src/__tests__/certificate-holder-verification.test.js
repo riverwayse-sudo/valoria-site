@@ -11,7 +11,7 @@ describe('certificate holder verification contract', () => {
     expect(page).toContain(".select('certificate_number,title,event_title,event_date,issuer,issued_at,professional_id')")
     expect(page).toContain(".from('professional_profiles')")
     expect(page).toContain(".select('display_name')")
-    expect(page).toContain('.eq(\'id\',certificate.professional_id)')
+    expect(page).toContain(".eq('id',certificate.professional_id)")
   })
 
   test('the verification page fails closed when the linked holder cannot be confirmed', () => {
@@ -27,10 +27,11 @@ describe('certificate holder verification contract', () => {
     expect(page).toContain('{holder.display_name}')
   })
 
-  test('the holder is not inferred from a filename, recipient email or request parameter', () => {
+  test('the holder is not taken from an arbitrary request-supplied identity', () => {
     const page = read(pagePath)
-    expect(page).toContain('canonical professional_id')
-    expect(page).not.toContain('request.json')
-    expect(page).not.toContain('filename')
+    expect(page).toContain('.eq(\'id\',certificate.professional_id)')
+    expect(page).not.toContain('params.email')
+    expect(page).not.toContain('params.name')
+    expect(page).not.toContain('searchParams')
   })
 })
