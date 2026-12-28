@@ -78,6 +78,18 @@ describe('secure VALU report trigger hand-off', () => {
     expect(login.indexOf('if (!linkRes.ok)')).toBeLessThan(login.indexOf('body: JSON.stringify({ report_token: linkData.report_token })'))
   })
 
+  test('pending assessment identity is retained when authenticated linking fails', () => {
+    const login = read('src/app/login/page.jsx')
+    const handoff = login.slice(
+      login.indexOf("const pendingIdentityHash = sessionStorage.getItem('pending_identity_hash')"),
+      login.indexOf('// Recover any legacy taster records')
+    )
+    const failedLink = handoff.indexOf('if (!linkRes.ok)')
+    const clearPendingIdentity = handoff.indexOf("sessionStorage.removeItem('pending_identity_hash')")
+    expect(failedLink).toBeGreaterThan(-1)
+    expect(clearPendingIdentity).toBeGreaterThan(failedLink)
+  })
+
   test('report relay validates an opaque token and forwards the token expected by the assessment API', () => {
     const relay = read('src/app/api/trigger-report/route.js')
     expect(relay).toContain('REPORT_TOKEN_PATTERN')
