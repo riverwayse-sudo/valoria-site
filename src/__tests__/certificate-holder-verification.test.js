@@ -6,6 +6,13 @@ const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8')
 describe('certificate holder verification contract', () => {
   const pagePath = 'src/app/certificate/[token]/page.jsx'
 
+  test('the Next.js 15 route awaits dynamic params before looking up the certificate', () => {
+    const page = read(pagePath)
+    expect(page).toContain('const { token } = await params')
+    expect(page).toContain(".eq('verification_token',token)")
+    expect(page).not.toContain(".eq('verification_token',params.token)")
+  })
+
   test('the verified certificate resolves its holder from the certificate professional_id', () => {
     const page = read(pagePath)
     expect(page).toContain(".select('certificate_number,title,event_title,event_date,issuer,issued_at,professional_id')")
