@@ -220,7 +220,7 @@ for (const route of routes) {
           'a[role="button"]', 'a.btn', 'a.btn-gold', 'a.btn-primary', 'a.btn-secondary',
           'a.btn-outline', 'a.btn-ghost', 'a[class*="cta"]',
           '.nav-link', '.nav-trigger', '.nav-cta', '.tabs a', '.filterHelp > summary',
-          '.shortlistCta', '.view.viewButton', '.controls button',
+          '.shortlistCta', '.view.viewButton', 'button[class*="viewButton"]', '[role="button"][class*="viewButton"]', '.controls button',
           'input[type="button"]', 'input[type="submit"]', 'input[type="reset"]',
           'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"])',
           'select', 'textarea'
