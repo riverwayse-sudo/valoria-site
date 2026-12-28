@@ -41,17 +41,8 @@ export default function LoginPage() {
       // Store identity_hash in sessionStorage to use after login
       sessionStorage.setItem('pending_identity_hash', identityHash)
 
-      // Confirmation links used to land back on the assessment app, whose
-      // own client code fired report generation immediately on arrival.
-      // They now land here instead, so this same-origin proxy restores
-      // that instant trigger (see /api/trigger-report). Fire-and-forget —
-      // the 15-min sweep-unsent-reports cron is the safety net if this
-      // fails or the user never gets this far.
-      fetch('/api/trigger-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identity_hash: identityHash }),
-      }).catch(() => {})
+      // Report generation is triggered only after the signed-in account has
+      // securely linked this assessment and received its opaque report token.
     }
 
 
@@ -206,6 +197,17 @@ export default function LoginPage() {
             setError(linkData.error || 'Your VALU Index could not be linked to this account.')
             setLoading(false)
             return
+          }
+          // The link endpoint returns this opaque token only after verifying
+          // the authenticated account owns the assessment. The report API
+          // rate-limits public token triggers; the scheduled sweep remains
+          // the recovery path if this best-effort request fails.
+          if (linkData.report_token) {
+            fetch('/api/trigger-report', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ report_token: linkData.report_token }),
+            }).catch(() => {})
           }
           window.location.href = `/profile/${user.id}?fresh=true`
           return
