@@ -156,7 +156,7 @@ export default function MarketplaceDirectory({ rows = [], counts = {}, activeTra
         <div className={styles.container}>
           <div className={styles.directoryHead} data-directory-head="true">
             <div><p className={styles.eyebrow}>PUBLIC MARKETPLACE</p><h2 data-directory-count="true">{dataUnavailable ? 'Directory unavailable' : `${results.length} ${results.length===1?'professional':'professionals'}`}</h2></div>
-            <span>{selectedTrack === 'all' ? 'Assessment-informed professional profiles' : selectedTrack === 'speaker' ? 'Speaking topics, formats and engagements' : selectedTrack === 'facilitator' ? 'Facilitation topics, programmes and client evidence' : 'Talent skills and professional context'}</span>
+            <span>{selectedTrack === 'all' ? 'Assessment-informed professional profiles' : selectedTrack === 'speaker' ? 'Speaking topics, formats and engagements' : selectedTrack === 'facilitator' ? 'Facilitation topics, programmes and published profile details' : 'Talent skills and professional context'}</span>
           </div>
           {dataUnavailable ? (
             <div className={styles.empty} data-directory-empty="true">
