@@ -19,7 +19,7 @@ function supabaseProjectRef(value) {
   if (typeof value !== 'string' || !value) return null
   try {
     const host = new URL(value).hostname
-    const match = host.match(/^([a-z0-9]{20})\\.supabase\\.(?:co|in)$/)
+    const match = host.match(/^([a-z0-9]{20})\.supabase\.(?:co|in)$/)
     return match ? match[1] : null
   } catch {
     return null
