@@ -50,7 +50,7 @@ export async function POST(request) {
 
   const { data: assessment, error: assessmentError } = await admin
     .from('valu_assessments')
-    .select('id,user_id,email,completed_at')
+    .select('id,user_id,email,completed_at,report_token')
     .eq('identity_hash', identityHash)
     .maybeSingle()
 
@@ -86,5 +86,5 @@ export async function POST(request) {
     }
   }
 
-  return NextResponse.json({ ok: true, assessment_id: assessment.id, user_id: user.id })
+  return NextResponse.json({ ok: true, assessment_id: assessment.id, user_id: user.id, report_token: assessment.report_token || null })
 }

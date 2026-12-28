@@ -1,49 +1,53 @@
-// src/app/api/trigger-report/route.js
-//
-// Since 0edcf21 (valoria-platform), confirmation links redirect here
-// (valoriainstitute.com/login) instead of back to the assessment app, so
-// PRIMEAssessment.jsx's client-side "fire generate-and-send-report the
-// moment the identity_hash lands" effect no longer runs — that code lives
-// on assessment.valoriainstitute.com and never sees this redirect.
-//
-// The scheduled sweep-unsent-reports recovery job still catches this eventually, but
-// this route restores the instant path: it's a thin server-to-server relay
-// so the browser calls same-origin (no CORS/preflight issues) and this
-// route does the actual cross-origin call to the assessment app, where
-// CORS doesn't apply.
-//
-// Fire-and-forget by design from the caller's side — errors here just mean
-// the 15-min sweep picks it up instead, so we don't want the login flow to
-// hang or fail waiting on this.
 import { getValuAssessmentOrigin } from '@/lib/valu-origin'
 
+// Same-origin relay for the public, opaque-token report trigger.
+// The token is returned only by the authenticated assessment-linking route.
+const REPORT_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
 export async function POST(request) {
-  let identity_hash
+  let body
   try {
-    const body = await request.json()
-    identity_hash = body?.identity_hash
+    body = await request.json()
   } catch {
     return Response.json({ ok: false, error: 'Invalid request body' }, { status: 400 })
   }
 
-  if (!identity_hash) {
-    return Response.json({ ok: false, error: 'identity_hash is required' }, { status: 400 })
+  const report_token = body?.report_token
+  if (typeof report_token !== 'string' || !REPORT_TOKEN_PATTERN.test(report_token)) {
+    return Response.json({ ok: false, error: 'A valid report token is required.' }, { status: 400 })
+  }
+
+  // Reject cross-origin browser requests. Requests without Origin remain
+  // supported for trusted same-origin server-side callers.
+  const origin = request.headers.get('origin')
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return Response.json({ ok: false, error: 'Origin not allowed.' }, { status: 403 })
+      }
+    } catch {
+      return Response.json({ ok: false, error: 'Origin not allowed.' }, { status: 403 })
+    }
   }
 
   const assessmentOrigin = getValuAssessmentOrigin(process.env)
   if (!assessmentOrigin) {
-    return Response.json({ ok: false, error: 'The assessment preview origin is not configured for this environment.' }, { status: 503 })
+    return Response.json({ ok: false, error: 'The assessment service is not configured for this environment.' }, { status: 503 })
   }
 
   try {
     const res = await fetch(`${assessmentOrigin}/api/generate-and-send-report`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identity_hash }),
+      body: JSON.stringify({ report_token }),
+      cache: 'no-store',
     })
     const data = await res.json().catch(() => null)
-    return Response.json({ ok: res.ok, upstream: data }, { status: res.ok ? 200 : 502 })
-  } catch (err) {
-    return Response.json({ ok: false, error: 'Could not reach assessment app', detail: String(err) }, { status: 502 })
+    return Response.json({ ok: res.ok, upstream: data }, {
+      status: res.ok ? 200 : (res.status === 429 ? 429 : 502),
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  } catch {
+    return Response.json({ ok: false, error: 'Could not reach the assessment service.' }, { status: 502 })
   }
 }

@@ -61,3 +61,41 @@ describe('Valoria transactional email provider contract', () => {
     }
   })
 })
+
+
+describe('secure VALU report trigger hand-off', () => {
+  test('report token is released only after the authenticated assessment link is verified', () => {
+    const link = read('src/app/api/link-assessment/route.js')
+    expect(link).toContain(".select('id,user_id,email,completed_at,report_token')")
+    expect(link).toContain('report_token: assessment.report_token || null')
+    expect(link.indexOf('linked?.user_id !== user.id')).toBeLessThan(link.indexOf('report_token: assessment.report_token || null'))
+  })
+
+  test('login does not trigger report generation before authentication and linking', () => {
+    const login = read('src/app/login/page.jsx')
+    expect(login).not.toContain('body: JSON.stringify({ identity_hash: identityHash })')
+    expect(login).toContain('body: JSON.stringify({ report_token: linkData.report_token })')
+    expect(login.indexOf('if (!linkRes.ok)')).toBeLessThan(login.indexOf('body: JSON.stringify({ report_token: linkData.report_token })'))
+  })
+
+  test('pending assessment identity is retained when authenticated linking fails', () => {
+    const login = read('src/app/login/page.jsx')
+    const handoff = login.slice(
+      login.indexOf("const pendingIdentityHash = sessionStorage.getItem('pending_identity_hash')"),
+      login.indexOf('// Recover any legacy taster records')
+    )
+    const failedLink = handoff.indexOf('if (!linkRes.ok)')
+    const clearPendingIdentity = handoff.indexOf("sessionStorage.removeItem('pending_identity_hash')")
+    expect(failedLink).toBeGreaterThan(-1)
+    expect(clearPendingIdentity).toBeGreaterThan(failedLink)
+  })
+
+  test('report relay validates an opaque token and forwards the token expected by the assessment API', () => {
+    const relay = read('src/app/api/trigger-report/route.js')
+    expect(relay).toContain('REPORT_TOKEN_PATTERN')
+    expect(relay).toContain('getValuAssessmentOrigin(process.env)')
+    expect(relay).toContain('JSON.stringify({ report_token })')
+    expect(relay).not.toContain('identity_hash')
+    expect(relay).toContain("new URL(origin).origin !== new URL(request.url).origin")
+  })
+})
