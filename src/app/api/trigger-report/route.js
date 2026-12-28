@@ -1,3 +1,5 @@
+import { getValuAssessmentOrigin } from '@/lib/valu-origin'
+
 // Same-origin relay for the public, opaque-token report trigger.
 // The token is returned only by the authenticated assessment-linking route.
 const REPORT_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -28,17 +30,9 @@ export async function POST(request) {
     }
   }
 
-  const configuredOrigin = process.env.VALU_ASSESSMENT_ORIGIN || process.env.NEXT_PUBLIC_VALU_ASSESSMENT_ORIGIN
-  if (!configuredOrigin) {
+  const assessmentOrigin = getValuAssessmentOrigin(process.env)
+  if (!assessmentOrigin) {
     return Response.json({ ok: false, error: 'The assessment service is not configured for this environment.' }, { status: 503 })
-  }
-
-  let assessmentOrigin
-  try {
-    assessmentOrigin = new URL(configuredOrigin).origin
-    if (!['https:'].includes(new URL(assessmentOrigin).protocol)) throw new Error('HTTPS required')
-  } catch {
-    return Response.json({ ok: false, error: 'The assessment service origin is invalid.' }, { status: 503 })
   }
 
   try {
