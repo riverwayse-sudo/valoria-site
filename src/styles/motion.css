@@ -297,3 +297,11 @@ nav.vi-nav.scrolled,
     transform: none !important;
   }
 }
+
+/* Mobile profile rail is manually browsed; keep motion policy in this file. */
+@media (max-width: 560px) {
+  .live-profiles .vi-scroll-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
