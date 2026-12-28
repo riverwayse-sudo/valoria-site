@@ -117,10 +117,10 @@ export default function MarketplaceDirectory({ rows = [], counts = {}, activeTra
             {selectedTrack === 'facilitator' && <>Find a facilitator<br/><i>for the work ahead.</i></>}
           </h1>
           <p className={styles.lede}>
-            {selectedTrack === 'all' && 'Discover professionals by demonstrated capability, sector and declared expertise.'}
-            {selectedTrack === 'candidate' && 'Find professionals by demonstrated capability, sector and declared expertise.'}
-            {selectedTrack === 'speaker' && 'Discover speakers by speaking topics, delivery formats, audience experience and engagements.'}
-            {selectedTrack === 'facilitator' && 'Discover facilitators by facilitation topics, programme types, delivery formats and client evidence. For a structured team development programme, explore Valoria Develop.'}
+            {selectedTrack === 'all' && 'Discover professionals by declared capability, sector and VALU Index insight.'}
+            {selectedTrack === 'candidate' && 'Find professionals by declared skills, sector and VALU Index insight.'}
+            {selectedTrack === 'speaker' && 'Discover speakers by declared speaking topics, delivery formats and audience experience.'}
+            {selectedTrack === 'facilitator' && 'Discover facilitators by declared facilitation topics, programme types and delivery formats. For a structured team development programme, explore Valoria Develop.'}
           </p>
           {(selectedTrack === 'all' || selectedTrack === 'candidate') && <Link className={styles.shortlistCta} href="/contact-us?type=candidate">{hasPublicListings ? 'REQUEST A SHORTLIST' : 'DISCUSS YOUR TALENT NEEDS'} <span aria-hidden="true">→</span></Link>}
           {selectedTrack === 'facilitator' && <Link className={styles.view} href="/programmes">EXPLORE VALORIA DEVELOP</Link>}
@@ -156,7 +156,7 @@ export default function MarketplaceDirectory({ rows = [], counts = {}, activeTra
         <div className={styles.container}>
           <div className={styles.directoryHead} data-directory-head="true">
             <div><p className={styles.eyebrow}>PUBLIC MARKETPLACE</p><h2 data-directory-count="true">{dataUnavailable ? 'Directory unavailable' : `${results.length} ${results.length===1?'professional':'professionals'}`}</h2></div>
-            <span>{selectedTrack === 'all' ? 'Assessment-informed professional profiles' : selectedTrack === 'speaker' ? 'Speaking topics, formats and engagements' : selectedTrack === 'facilitator' ? 'Facilitation topics, programmes and client evidence' : 'Talent skills and professional context'}</span>
+            <span>{selectedTrack === 'all' ? 'Assessment-informed professional profiles' : selectedTrack === 'speaker' ? 'Speaking topics, formats and engagements' : selectedTrack === 'facilitator' ? 'Facilitation topics, programmes and published profile details' : 'Talent skills and professional context'}</span>
           </div>
           {dataUnavailable ? (
             <div className={styles.empty} data-directory-empty="true">
@@ -276,7 +276,7 @@ function Profile({p, onSelect, activeTrack = 'all'}) {
       {location && <p className={styles.locationLine}>{location}</p>}
     </div>}
 
-    {skills.length > 0 ? <div className={styles.profileSkills} aria-label={cardEvidenceLabel}>{skills.map(value=><span key={value}>{value}</span>)}</div> : !isGeneralView ? <div className={styles.profileSkills} aria-label={cardEvidenceLabel}>Specialist evidence not yet published</div> : null}
+    {skills.length > 0 ? <div className={styles.profileSkills} aria-label={cardEvidenceLabel}>{skills.map(value=><span key={value}>{value}</span>)}</div> : !isGeneralView ? <div className={styles.profileSkills} aria-label={cardEvidenceLabel}>Specialist details not yet published</div> : null}
 
     <div className={styles.specialistCapabilities} aria-label="Declared capability selections; selected capabilities are highlighted">
       <span className={styles.capabilitySelectionLabel}>DECLARED CAPABILITIES</span>
@@ -385,7 +385,7 @@ function ProfilePreviewModal({ profile, onClose, activeTrack = 'all' }) {
           </div>
           <div className={styles.modalGrid}>
             <section className={styles.modalPanel}>
-              <p className={styles.modalSectionLabel}>{isSpecializedView ? 'SPECIALIST CAPABILITY EVIDENCE' : 'VALU INDEX · PROFESSIONAL INSIGHT'}</p>
+              <p className={styles.modalSectionLabel}>{isSpecializedView ? 'SPECIALIST CAPABILITY DETAILS' : 'VALU INDEX · PROFESSIONAL INSIGHT'}</p>
               <p id="profile-preview-description" className={styles.modalSummary}>
                 {isSpecializedView
                   ? specialistSummary
