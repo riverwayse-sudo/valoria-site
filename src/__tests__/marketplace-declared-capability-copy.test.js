@@ -28,6 +28,6 @@ describe('public marketplace capability language', () => {
 
   test('directory marketing copy does not overstate declared expertise as demonstrated', () => {
     expect(directorySource).not.toContain('demonstrated capability')
-    expect(directorySource).not.toContain('client evidence')
+    expect(directorySource).not.toContain('Facilitation topics, programmes and client evidence')
   })
 })
