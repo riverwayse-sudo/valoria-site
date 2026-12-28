@@ -26,6 +26,33 @@ Two October instructions must therefore not be copied into production without re
 
 The later owner-approved account-first Taster journey supersedes the earlier pre-account sequence described in the November strategic review: account registration → authenticated 9-question Taster → Taster completion → email confirmation → authenticated dashboard → separate 58-question full assessment. Do not reintroduce the older sequence.
 
+## 2A. Primary regression QA: Ibitola's last real assessment experience
+
+Ibitola's last completed assessment experience is the primary reference journey for this QA close-out. It is not to be replaced by a generic synthetic journey as the default acceptance case.
+
+### Established observation
+- Her assessment answers were successfully persisted.
+- The interface did not provide clear, visible confirmation that the save had succeeded.
+- Therefore, the known defect is **save-success feedback/UX**, not a proven backend persistence failure.
+
+### Required replay and acceptance criteria
+1. Reconstruct the same user journey and interaction sequence from the available prior QA record, without asking Ibitola to repeat work or exposing her personal information.
+2. Verify the saved assessment state from the authorised application/database evidence before taking any action that could overwrite it.
+3. Confirm that reopening or refreshing restores the exact saved answers and assessment state.
+4. Verify that the interface gives an immediate, unambiguous success indication after a successful save, and a distinct actionable error if saving fails.
+5. Verify that a transient network/API failure does not falsely display success, erase answers, create duplicate submissions or silently move the user to another state.
+6. Verify that refresh/restore does not submit or complete an assessment; explicit submission remains a separate action.
+7. Compare the final user-visible behavior against the last experience and record screenshots/video, timestamps, request outcomes and persisted-state evidence with personal data redacted.
+
+### Safe use of the original participant record
+- Treat Ibitola's existing assessment as protected evidence. Do not reset, reassign, resubmit, re-score, edit or delete her record for testing.
+- Use the existing experience as the regression specification and inspect the original record read-only where authorised.
+- If a write-path replay is required, reproduce the same steps in a controlled QA fixture with equivalent state; do not perform destructive testing against her live account.
+- Record separately: **data persistence PASS/FAIL**, **visible save confirmation PASS/FAIL**, **restore PASS/FAIL**, **submission integrity PASS/FAIL**.
+- Her historical successful persistence does not by itself prove the current UI feedback is fixed. The confirmation defect remains NOT TESTED until a current replay demonstrates it.
+
+This Ibitola-based replay takes precedence over the generic account-first/full-assessment acceptance wording in the mandatory close-out sequence below. Synthetic fixtures remain appropriate only for destructive, identity, email-delivery, certificate and production-isolation tests that must not be performed on her account.
+
 ## 3. Requirement reconciliation
 
 | Source requirement | Current code/evidence | Status | Remaining action |
@@ -37,7 +64,7 @@ The later owner-approved account-first Taster journey supersedes the earlier pre
 | Five merit designations | Site shared `TIER_DESIGNATIONS` and platform `valuV4Contract.js` define 80–100, 65–79, 50–64, 35–49 and 0–34 bands. | **PASS — application contract** | Production trigger/migration state remains a separate gate; confirm live production writer and read paths before certification. |
 | 35-point listing threshold is separate from designation | Site and platform contracts distinguish merit designation from marketplace eligibility. | **PASS — application contract** | Reconfirm production projections and consent/eligibility behavior using read-only evidence. |
 | VALU shown in points, not percentages | Site `getValuTier`, dashboard, report, profile and marketplace components use points and shared designation logic. | **PARTIAL — targeted source evidence** | Run a complete cross-surface scan of current site, platform, emails, PDFs and generated reports. |
-| Assessment save, resume and completion integrity | Platform PR #335 protects completed records; PR #342 hardens the save protocol; PR #346 adds refresh-before-submit regression coverage. | **PARTIAL — code/tests** | Execute a controlled authenticated 58-question browser journey through save, refresh, resume, explicit submit, report generation and restore. |
+| Assessment save, resume and completion integrity | Platform PR #335 protects completed records; PR #342 hardens the save protocol; PR #346 adds refresh-before-submit regression coverage. | **PARTIAL — code/tests** | Use Ibitola's last real assessment journey as the primary regression reference. Verify persisted answers read-only, visible save confirmation, refresh/restore, and submission integrity; use an equivalent fixture only for destructive/write-path testing. |
 | Clear save-success feedback | Historical Ibitola QA established that persistence succeeded but visible save confirmation was missing. | **NOT CERTIFIED** | Verify current user-facing confirmation and error feedback in a real controlled session; do not misclassify the old issue as data-loss if persistence is proven. |
 | Account confirmation and dashboard hand-off | Current code includes confirmation-resend and account-first changes. Site PR #578 addresses secure report-token hand-off after authenticated linking. | **PARTIAL / OPEN** | Controlled-mailbox test is still required. PR #578 CI passes, but its staging workflow was skipped and the PR remains open. |
 | Certificate holder identity | Site PR #576 adds canonical professional-holder lookup and fail-closed rendering. | **FIXED IN OPEN PR — NOT ACCEPTED** | Complete a controlled certificate browser test for matching and unresolved holders; CI passes, staging workflow skipped, PR remains open. |
@@ -75,8 +102,8 @@ For the open site PRs, automated checks are green but staging acceptance was ski
 ## 5. Mandatory close-out sequence
 
 1. **Reconcile the live deployment baseline.** Read Cloudflare deployment history and active Worker versions for both production Workers; record exact commit/build provenance. Confirm the Supabase production schema and trigger definitions read-only. Do not infer deployment from GitHub merge state.
-2. **Complete account-first Taster acceptance.** Use a controlled mailbox and synthetic account. Verify registration, authenticated Taster, all nine answers, completion, confirmation email, token POST, session creation, dashboard hand-off and saved Taster restore.
-3. **Complete the separate full VALU acceptance.** Use a separate controlled synthetic session. Verify all 58 questions, autosave checkpoints, refresh, resume, explicit submit, canonical score/designation, report generation, delivery and result restore. Refresh must never submit.
+2. **Replay Ibitola's last real assessment experience first.** Preserve her existing account and assessment record. Verify persistence read-only, visible save-success feedback, refresh/restore, failure feedback and submission integrity. Use a controlled equivalent fixture only where write-path testing would otherwise risk her data. Then complete account-first Taster acceptance with a separate controlled mailbox and synthetic account. Verify registration, authenticated Taster, all nine answers, completion, confirmation email, token POST, session creation, dashboard hand-off and saved Taster restore.
+3. **Complete the separate full VALU acceptance.** Use the same Ibitola-based interaction sequence as the regression specification, with a separate controlled fixture for any destructive test. Verify all 58 questions, autosave checkpoints, refresh, resume, explicit submit, canonical score/designation, report generation, delivery and result restore. Verify all 58 questions, autosave checkpoints, refresh, resume, explicit submit, canonical score/designation, report generation, delivery and result restore. Refresh must never submit.
 4. **Verify five-band production designation behavior.** Inspect the actual production trigger and all read/write paths. Compare against the approved five-band contract and separate 35-point listing threshold. Preserve all historical assessment rows and labels. Any production migration requires a reviewed rollback plan and separate explicit approval.
 5. **Complete report and certificate acceptance.** Stage and test PR #578 and #576 with synthetic data. Verify ownership, token secrecy, holder identity, fail-closed behavior, idempotency and error recovery. Do not send paid AI-report retries or real participant emails without explicit approval.
 6. **Complete Registry and opportunity operations.** Review the five editorial records with verified source information; verify participant-entered visibility consent, profile eligibility, evidence-approved capabilities, live opportunity supply, application routes and empty states.
