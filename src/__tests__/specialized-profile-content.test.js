@@ -79,7 +79,7 @@ describe('specialized profile content contract', () => {
   test('missing specialist evidence uses a neutral fallback, never the general VALU summary', () => {
     const profile = { assessment_summary: 'General report narrative.' }
     expect(getCapabilityEvidence(profile, 'speaker')).toEqual([])
-    expect(getCapabilityEvidenceSummary(profile, 'speaker')).toContain('No published Speaker-specific evidence')
+    expect(getCapabilityEvidenceSummary(profile, 'speaker')).toContain('No published Speaker-specific details')
     expect(getCapabilityEvidenceSummary(profile, 'speaker')).not.toContain('General report narrative')
   })
 
