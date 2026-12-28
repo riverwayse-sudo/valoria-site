@@ -81,6 +81,7 @@ describe('secure VALU report trigger hand-off', () => {
   test('report relay validates an opaque token and forwards the token expected by the assessment API', () => {
     const relay = read('src/app/api/trigger-report/route.js')
     expect(relay).toContain('REPORT_TOKEN_PATTERN')
+    expect(relay).toContain('getValuAssessmentOrigin(process.env)')
     expect(relay).toContain('JSON.stringify({ report_token })')
     expect(relay).not.toContain('identity_hash')
     expect(relay).toContain("new URL(origin).origin !== new URL(request.url).origin")
