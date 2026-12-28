@@ -42,3 +42,6 @@ describe('certificate holder verification contract', () => {
     expect(page).not.toContain('searchParams')
   })
 })
+
+
+// Staging-trigger marker only: run the isolated certificate-holder acceptance audit.
