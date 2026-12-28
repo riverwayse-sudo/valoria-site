@@ -23,11 +23,11 @@ describe('Valoria transactional email provider contract', () => {
   test('marketplace notifications use stable idempotency keys', () => {
     const enquiries = read('src/app/api/enquiries/route.js')
     const introductions = read('src/app/api/admin/introduce/route.js')
-    expect(enquiries).toContain('valoria/enquiry/\\u0024{enquiryId}/admin')
-    expect(enquiries).toContain('valoria/enquiry/\\u0024{enquiryId}/buyer')
-    expect(enquiries).toContain('valoria/enquiry/\\u0024{enquiryId}/professional')
-    expect(introductions).toContain('valoria/introduction/\\u0024{enquiryId}/buyer')
-    expect(introductions).toContain('valoria/introduction/\\u0024{enquiryId}/professional')
+    expect(enquiries).toContain('valoria/enquiry/\u0024{enquiryId}/admin')
+    expect(enquiries).toContain('valoria/enquiry/\u0024{enquiryId}/buyer')
+    expect(enquiries).toContain('valoria/enquiry/\u0024{enquiryId}/professional')
+    expect(introductions).toContain('valoria/introduction/\u0024{enquiryId}/buyer')
+    expect(introductions).toContain('valoria/introduction/\u0024{enquiryId}/professional')
   })
 
   test('public welcome emails are rate-limited and waitlist links use configured HTTPS origin', () => {
