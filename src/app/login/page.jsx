@@ -182,7 +182,6 @@ export default function LoginPage() {
       // Complete a VALU Index handoff securely on the server.
       const pendingIdentityHash = sessionStorage.getItem('pending_identity_hash')
       if (pendingIdentityHash && session?.access_token) {
-        sessionStorage.removeItem('pending_identity_hash')
         try {
           const linkRes = await fetch('/api/link-assessment', {
             method: 'POST',
@@ -198,6 +197,9 @@ export default function LoginPage() {
             setLoading(false)
             return
           }
+          // Retain the handoff identity until the server confirms the link.
+          // Failed requests must remain retryable on the next login attempt.
+          sessionStorage.removeItem('pending_identity_hash')
           // The link endpoint returns this opaque token only after verifying
           // the authenticated account owns the assessment. The report API
           // rate-limits public token triggers; the scheduled sweep remains
