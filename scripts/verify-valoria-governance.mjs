@@ -72,9 +72,11 @@ if (peerRef && currentRepo) {
   const peerRepo = currentRepo.endsWith("/valoria-site")
     ? "riverwayse-sudo/valoria-platform"
     : "riverwayse-sudo/valoria-site";
+  // Only normative cross-repository contracts are byte-for-byte shared.
+  // The requirements register is intentionally repository-specific because
+  // each repository owns its own evidence, remediation and release history.
   const sharedFiles = [
     "VALORIA_UNIFIED_GOVERNANCE.md",
-    "VALORIA_REQUIREMENTS_REGISTER.md",
     "PLATFORM_INVARIANTS.md",
     "PRODUCTION_RELEASE_POLICY.md",
   ];
