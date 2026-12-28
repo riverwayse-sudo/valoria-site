@@ -46,4 +46,14 @@ describe('responsive interactive control sizing', () => {
     expect(audit).toContain('frame.remove()')
     expect(audit).toContain('excludedThirdPartyFrames')
   })
+
+  test('CSS-module profile actions are included in the browser target-size audit', () => {
+    const moduleStyles = read('src/components/MarketplaceDirectory.module.css');
+    const audit = read('scripts/design-route-audit.mjs');
+    expect(moduleStyles).toMatch(/\.view\.viewButton[\\s\\S]*?min-height:\\s*48px/);
+    expect(audit).toContain('button[class*="viewButton"]');
+    expect(audit).toContain('[role="button"][class*="viewButton"]');
+    expect(audit).toContain('interactive controls below 48px minimum height');
+  })
+
 })
