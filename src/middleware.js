@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { normalizeSupabaseProjectUrl } from '@/lib/supabase-url'
+import environmentGuard from './lib/environment-guard.js'
 
 const configuredSBUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SB_URL = configuredSBUrl ? normalizeSupabaseProjectUrl(configuredSBUrl) : null
@@ -9,6 +10,14 @@ const SB_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 export async function middleware(request) {
   const { pathname } = request.nextUrl
+
+  // This must run before the /api bypass: mutating API routes and known GET
+  // handlers that write are still subject to the environment/database contract.
+  const refusal = environmentGuard.blockedWrite(request)
+  if (refusal) {
+    console.error('[valoria-environment-guard]', refusal.reason)
+    return NextResponse.json(refusal.body, { status: refusal.status, headers: { 'Cache-Control': 'no-store' } })
+  }
 
   if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname === '/favicon.ico' || pathname.match(/\.(png|jpg|jpeg|svg|ico|webp|woff|woff2|ttf)$/)) return NextResponse.next()
   if (!SB_URL || !SB_ANON_KEY) {
