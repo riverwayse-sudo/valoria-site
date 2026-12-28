@@ -22,10 +22,12 @@ function unavailablePage(message) {
 }
 
 export default async function CertificateVerificationPage({params}) {
+  // Next.js 15 route params are asynchronous. Resolve them before querying.
+  const { token } = await params
   const {data:certificate}=await supabase
     .from('professional_certificates')
     .select('certificate_number,title,event_title,event_date,issuer,issued_at,professional_id')
-    .eq('verification_token',params.token)
+    .eq('verification_token',token)
     .is('revoked_at',null)
     .maybeSingle()
 
