@@ -29,6 +29,8 @@ function evidenceValues(value, fields) {
   }).filter(Boolean))]
 }
 
+// These are participant-published profile details. They are not a substitute for
+// the separate admin-governed professional_capabilities eligibility workflow.
 function getCapabilityEvidence(profile = {}, requestedTrack) {
   const track = normalizeCapabilityTrack(requestedTrack)
   let sections = []
@@ -91,10 +93,10 @@ function getCapabilityEvidenceSummary(profile = {}, requestedTrack) {
   }
   const label = names[track] || 'Specialist'
   if (!count) {
-    return `No published ${label}-specific evidence is available yet. The overall VALU Index narrative remains separate in the general profile view.`
+    return `No published ${label}-specific details are available yet. The overall VALU Index narrative remains separate in the general profile view.`
   }
-  const evidence = sections.map(section => section.label.toLowerCase()).join(', ')
-  return `This ${label} view is based on published capability evidence across ${evidence}. The overall VALU Index narrative remains separate.`
+  const details = sections.map(section => section.label.toLowerCase()).join(', ')
+  return `This ${label} view is based on published profile details across ${details}. The overall VALU Index narrative remains separate.`
 }
 
 module.exports = { normalizeCapabilityTrack, getCapabilityEvidence, getCapabilityEvidenceSummary, getCapabilityCardLabels }
