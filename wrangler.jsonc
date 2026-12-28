@@ -30,7 +30,8 @@
   },
   "previews": {
     "vars": {
-      "CF_WORKERS_PREVIEW": "1"
+      "CF_WORKERS_PREVIEW": "1",
+      "VALU_RUNTIME_ENV": "preview"
     }
   },
   "services": [
