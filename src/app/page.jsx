@@ -4,6 +4,7 @@ import Reveal from '@/components/Reveal'
 import HeroSlider from '@/components/HeroSlider'
 import LiveProfilesScroll from '@/components/LiveProfilesScroll'
 import './home.css'
+import './home-grid-alignment.css'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
