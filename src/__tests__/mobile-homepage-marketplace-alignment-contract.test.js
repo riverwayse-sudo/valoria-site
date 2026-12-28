@@ -25,8 +25,10 @@ describe('mobile homepage marketplace alignment contract', () => {
 
   test('mobile profile browsing remains user-controlled and does not auto-marquee', () => {
     const css = read('src/app/home.css')
+    const motion = read('src/styles/motion.css')
     expect(css).toContain('.live-profiles .vi-scroll-track')
-    expect(css).toContain('animation: none !important')
+    expect(motion).toContain('animation: none !important')
+    expect(motion).toContain('transform: none !important')
     expect(css).toContain('.live-profiles .vi-scroll-group[aria-hidden="true"]')
   })
 
